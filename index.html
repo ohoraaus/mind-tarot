@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0a20">
+<title>속마음 타로</title>
+<style>
+  :root{
+    --bg:#0b0919;
+    --cream:#f6efdf;
+    --cream-dim:#ddd5ea;
+    --gold:#e6c88f;
+    --gold-bright:#f8e6bd;
+    --muted:#b9afd4;
+    --cw: clamp(88px, 27vw, 108px);
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  [hidden]{ display:none !important; }
+  html{ background:var(--bg); color-scheme:dark; }
+  body{
+    margin:0;
+    min-height:100vh;
+    min-height:100dvh;
+    background:transparent;
+    color:var(--cream);
+    font-family:'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    -webkit-text-size-adjust:100%;
+    overflow-x:hidden;
+  }
+  button{ font:inherit; color:inherit; }
+  p,h1,h2,ul{ margin:0; }
+  ul{ padding:0; list-style:none; }
+
+  /* ---------- backdrop layers ---------- */
+  .backdrop{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(120% 68% at 50% -6%, rgba(126, 86, 176, .36), transparent 62%),
+      radial-gradient(90% 55% at 102% 32%, rgba(74, 46, 134, .32), transparent 66%),
+      radial-gradient(100% 60% at -4% 76%, rgba(40, 46, 114, .34), transparent 66%),
+      radial-gradient(80% 44% at 50% 108%, rgba(214, 168, 102, .11), transparent 70%),
+      linear-gradient(180deg, #130e2c 0%, #0d0a20 46%, #090816 100%);
+  }
+  #sky{
+    position:fixed; inset:0; width:100%; height:100%;
+    z-index:1; pointer-events:none; display:block;
+  }
+  #sky .tw{ animation:twinkle 4s ease-in-out infinite; }
+  @keyframes twinkle{ 0%,100%{ opacity:.18; } 50%{ opacity:.85; } }
+  .grain{
+    position:fixed; inset:0; z-index:2; pointer-events:none;
+    opacity:.5; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E");
+    background-size:180px 180px;
+  }
+  #app{ position:relative; z-index:3; }
+
+  /* ---------- shell ---------- */
+  .shell{
+    width:100%;
+    max-width:470px;
+    margin:0 auto;
+    padding-left:22px;
+    padding-right:22px;
+    padding-bottom:calc(42px + env(safe-area-inset-bottom));
+  }
+  #home.shell{ padding-top: calc(26px + env(safe-area-inset-top)); }
+  #reading.shell{ max-width:486px; padding-top: calc(10px + env(safe-area-inset-top)); }
+
+  /* ---------- home ---------- */
+  .home-hero{ position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .home-hero::before{
+    content:""; position:absolute; top:-34px; left:50%; width:300px; height:300px;
+    transform:translateX(-50%); pointer-events:none; z-index:-1;
+    background:radial-gradient(circle, rgba(238,202,132,.17) 0%, rgba(140,100,204,.09) 42%, transparent 70%);
+    filter:blur(4px);
+  }
+  .emblem{
+    width:104px; height:104px; margin-bottom:6px;
+    animation:floaty 7s ease-in-out infinite;
+    filter:drop-shadow(0 0 16px rgba(240,208,140,.26));
+  }
+  .emblem svg{ width:100%; height:100%; display:block; overflow:visible; }
+  @keyframes floaty{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-6px); } }
+  .overline{
+    display:flex; align-items:center; gap:11px;
+    font-family:'Bodoni Moda', 'Hahmlet', Georgia, serif;
+    font-size:10.5px; letter-spacing:.34em; text-indent:.34em;
+    color:var(--gold); white-space:nowrap;
+  }
+  .overline::before, .overline::after{
+    content:""; width:30px; height:1px; flex:0 0 auto;
+    background:linear-gradient(90deg, transparent, rgba(232,201,138,.6));
+  }
+  .overline::after{ transform:scaleX(-1); }
+  .title{
+    margin-top:16px;
+    font-family:'Hahmlet', 'Nanum Myeongjo', serif;
+    font-weight:600;
+    font-size:clamp(27px, 8vw, 35px);
+    line-height:1.44;
+    letter-spacing:-.02em;
+    color:var(--cream);
+    word-break:keep-all;
+    text-shadow:0 2px 26px rgba(0,0,0,.45);
+  }
+  .title .hl{
+    background:linear-gradient(180deg, #fbecc8 10%, #dbb26c 92%);
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:var(--gold-bright);
+  }
+  .subtitle{
+    margin-top:13px;
+    font-size:14.5px; line-height:1.65;
+    color:#c3bad9; word-break:keep-all;
+  }
+  .ask{ margin-top:32px; text-align:left; }
+  .ask-label{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:0 3px;
+    font-size:12.5px; letter-spacing:.01em; color:#aaa0c6;
+  }
+  .ask-label .opt{
+    flex:0 0 auto;
+    font-size:10px; letter-spacing:.1em; color:rgba(232,201,138,.78);
+    border:1px solid rgba(232,201,138,.28); border-radius:999px;
+    padding:2px 8px 2px 9px; line-height:1.4;
+  }
+  .q-input{
+    display:block; width:100%; margin-top:8px;
+    background:transparent; border:0; border-radius:0;
+    border-bottom:1px solid rgba(232,201,138,.32);
+    padding:12px 4px 11px;
+    font:inherit; font-size:16px; color:var(--cream);
+    outline:none; appearance:none; -webkit-appearance:none;
+    transition:border-color .3s ease, box-shadow .3s ease;
+  }
+  .q-input::placeholder{ color:rgba(190,180,215,.5); }
+  .q-input:focus{
+    border-bottom-color:var(--gold);
+    box-shadow:0 14px 18px -16px rgba(232,201,138,.6);
+  }
+  .cta{ margin-top:24px; }
+  .cta-note{
+    margin-top:12px; text-align:center;
+    font-size:11.5px; letter-spacing:.06em; color:rgba(196,186,222,.6);
+  }
+
+  /* ---------- buttons ---------- */
+  .btn{
+    appearance:none; -webkit-appearance:none; border:0; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; min-height:54px; padding:0 18px;
+    border-radius:16px;
+    font-family:'Pretendard', sans-serif;
+    font-size:16px; font-weight:600; letter-spacing:-.01em;
+    transition:transform .16s ease, box-shadow .25s ease, background .25s ease, border-color .25s ease, opacity .2s;
+    -webkit-user-select:none; user-select:none; touch-action:manipulation;
+  }
+  .btn:active{ transform:scale(.982); }
+  .btn:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
+  .btn .ic{
+    width:18px; height:18px; flex:0 0 auto;
+    fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
+  }
+  .btn.primary{
+    color:#271b0c;
+    background:linear-gradient(135deg, #f7e4b9 0%, #e4c07d 46%, #c99c55 100%);
+    box-shadow:0 14px 30px -14px rgba(228,192,125,.62), inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  .btn.primary:hover{
+    box-shadow:0 16px 36px -14px rgba(240,210,150,.72), inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .btn.primary .ic{ stroke-width:1.9; }
+  .btn.ghost{
+    color:var(--gold-bright);
+    background:rgba(255,246,226,.035);
+    border:1px solid rgba(232,201,138,.34);
+  }
+  .btn.ghost:hover{ background:rgba(255,246,226,.07); border-color:rgba(232,201,138,.56); }
+
+  /* ---------- history ---------- */
+  .history{ margin-top:42px; }
+  .history-head{
+    display:flex; align-items:center; gap:14px;
+    font-family:'Pretendard', sans-serif;
+    font-weight:500; font-size:12px; letter-spacing:.14em;
+    color:rgba(232,201,138,.82);
+    margin-bottom:2px;
+  }
+  .history-head::after{
+    content:""; flex:1; height:1px;
+    background:linear-gradient(90deg, rgba(232,201,138,.3), transparent);
+  }
+  .h-item{
+    width:100%; display:flex; align-items:center; gap:13px;
+    padding:13px 4px; background:none; border:0; cursor:pointer;
+    border-bottom:1px solid rgba(255,255,255,.06);
+    text-align:left; border-radius:10px;
+    transition:background .2s ease;
+  }
+  .h-item:active{ background:rgba(255,246,226,.06); }
+  .h-item:focus-visible{ outline:2px solid var(--gold); outline-offset:-2px; }
+  .h-icon{
+    flex:0 0 40px; width:40px; height:40px; border-radius:50%;
+    border:1px solid rgba(232,201,138,.36);
+    background:radial-gradient(circle at 35% 30%, rgba(66,45,112,.92), rgba(22,16,44,.96));
+    display:flex; align-items:center; justify-content:center; color:var(--gold);
+    box-shadow:0 0 18px -6px rgba(236,204,140,.25);
+  }
+  .h-icon svg{ width:25px; height:25px; display:block; }
+  .h-main{ flex:1; min-width:0; display:block; }
+  .h-name{
+    display:flex; align-items:baseline; gap:7px;
+    font-family:'Hahmlet', serif; font-weight:600; font-size:14.5px; color:var(--cream);
+  }
+  .h-name .en{
+    font-family:'Bodoni Moda', Georgia, serif; font-weight:400;
+    font-size:9.5px; letter-spacing:.14em; color:rgba(232,201,138,.65); text-transform:uppercase;
+  }
+  .h-ans{
+    display:block; margin-top:2px;
+    font-size:12.5px; color:#b6acd0;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .h-time{
+    flex:0 0 auto; font-size:11px; color:rgba(190,180,215,.52);
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .foot{
+    margin-top:38px; text-align:center;
+    font-size:11px; letter-spacing:.05em; color:rgba(190,180,215,.42);
+  }
+
+  /* ---------- reading screen ---------- */
+  .read-top{
+    display:flex; align-items:center; justify-content:space-between;
+    height:42px; margin-bottom:8px;
+  }
+  .link-btn{
+    appearance:none; -webkit-appearance:none; background:none; border:0;
+    padding:8px 6px; margin-left:-6px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:3px;
+    font-size:13px; color:#b9afd4; letter-spacing:.01em;
+    transition:color .2s;
+  }
+  .link-btn:hover{ color:var(--cream); }
+  .link-btn:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; border-radius:8px; }
+  .link-btn .ic{
+    width:17px; height:17px; fill:none; stroke:currentColor;
+    stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round;
+  }
+  .brand-tiny{
+    font-family:'Bodoni Moda', Georgia, serif;
+    font-size:10px; letter-spacing:.3em; text-indent:.3em;
+    color:rgba(232,201,138,.72);
+  }
+  .balance{ width:66px; height:1px; }
+  .read-q{
+    margin:6px auto 0; max-width:100%;
+    text-align:center;
+    font-family:'Hahmlet', serif; font-weight:500;
+    font-size:15px; line-height:1.55; color:#eadfc8;
+    word-break:keep-all; overflow-wrap:anywhere;
+  }
+  .read-q .q-mark{
+    font-family:'Bodoni Moda', Georgia, serif; font-size:11.5px;
+    letter-spacing:.12em; color:var(--gold); margin-right:6px;
+  }
+  .pick-hint{
+    margin-top:16px; text-align:center;
+    font-size:12.5px; letter-spacing:.03em; color:rgba(212,202,234,.72);
+    transition:opacity .35s ease;
+  }
+  #reading.has-result .pick-hint{ opacity:0; }
+  .read-grid{ display:flex; flex-direction:column; }
+  .stage{ min-width:0; }
+  .result{ min-width:0; }
+
+  /* ---------- spread & cards ---------- */
+  .spread{
+    position:relative; width:100%; height:290px;
+    margin-top:4px;
+    perspective:1200px;
+    --sp:92px; --sp2:49px;
+    transition:height .5s cubic-bezier(.2,.8,.25,1);
+  }
+  .spread.picked, .spread.single{ height:258px; }
+  @media (max-width:350px){ .spread{ --sp:80px; --sp2:42px; } }
+
+  .card{
+    position:absolute; top:44px; left:50%;
+    width:var(--cw); height:calc(var(--cw) * 1.6);
+    padding:0; margin:0; border:0; background:none;
+    appearance:none; -webkit-appearance:none; cursor:pointer;
+    transform:translateX(-50%) translateX(var(--x,0px)) translateY(var(--y,0px)) rotate(var(--r,0deg));
+    transition:transform .5s cubic-bezier(.2,.8,.25,1), opacity .4s ease, filter .4s ease;
+    animation:cardIn .6s cubic-bezier(.2,.8,.25,1) both;
+    z-index:1;
+  }
+  @keyframes cardIn{
+    from{ opacity:0; translate:0 22px; }
+    to{ opacity:1; translate:0 0; }
+  }
+  .card.p0{ --x:calc(var(--sp) * -1); --y:38px; --r:-16deg; }
+  .card.p1{ --x:calc(var(--sp2) * -1); --y:13px; --r:-8deg; }
+  .card.p2{ --x:0px; --y:0px; --r:0deg; }
+  .card.p3{ --x:var(--sp2); --y:13px; --r:8deg; }
+  .card.p4{ --x:var(--sp); --y:38px; --r:16deg; }
+  .card:focus-visible{ outline:2px solid var(--gold); outline-offset:4px; border-radius:14px; }
+
+  .card .inner{
+    display:block; position:absolute; inset:0;
+    transform-style:preserve-3d; -webkit-transform-style:preserve-3d;
+    transform:perspective(1000px) rotateY(0deg);
+    transition:transform .4s ease;
+    will-change:transform;
+  }
+  .card .face{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    border-radius:13px; overflow:hidden;
+    -webkit-backface-visibility:hidden; backface-visibility:hidden;
+    box-shadow:0 18px 30px -16px rgba(0,0,0,.85), 0 0 0 1px rgba(232,201,138,.22);
+    transition:box-shadow .35s ease;
+  }
+  .card .back{
+    background:radial-gradient(120% 90% at 50% 20%, #2c1d55 0%, #1c1438 55%, #130e28 100%);
+  }
+  .card .back svg{ width:100%; height:100%; display:block; }
+  .card .front{
+    transform:rotateY(180deg);
+    background:radial-gradient(130% 100% at 50% 18%, #35235f 0%, #221746 55%, #150f2d 100%);
+    padding:12px 8px 11px;
+    justify-content:space-between;
+    color:var(--gold-bright);
+  }
+  .card .front::before{
+    content:""; position:absolute; inset:5px; border-radius:9px;
+    border:1px solid rgba(232,201,138,.44); pointer-events:none;
+  }
+  .card .front::after{
+    content:""; position:absolute; inset:9px; border-radius:7px;
+    border:1px solid rgba(232,201,138,.16); pointer-events:none;
+  }
+  .front-num{
+    margin-top:3px; z-index:1;
+    font-family:'Bodoni Moda', Georgia, serif;
+    font-size:9.5px; letter-spacing:.22em; text-indent:.22em;
+    color:rgba(232,201,138,.85);
+  }
+  .front-art{
+    flex:1; min-height:0; width:100%; z-index:1;
+    display:flex; align-items:center; justify-content:center;
+    padding:2px 6px;
+  }
+  .front-art svg{
+    width:76%; height:auto; max-height:100%; display:block;
+    filter:drop-shadow(0 0 8px rgba(236,204,140,.24));
+  }
+  .front-name{
+    margin-bottom:2px; z-index:1;
+    font-family:'Hahmlet', serif; font-weight:600;
+    font-size:14px; letter-spacing:.06em; color:var(--cream);
+    text-shadow:0 0 12px rgba(236,204,140,.28);
+  }
+
+  @media (hover:hover){
+    .card:not(.chosen):hover{
+      transform:translateX(-50%) translateX(var(--x)) translateY(calc(var(--y) - 10px)) rotate(var(--r)) scale(1.03);
+      filter:brightness(1.08);
+    }
+    .card:not(.chosen):hover .face{
+      box-shadow:0 22px 36px -16px rgba(0,0,0,.9), 0 0 26px -4px rgba(236,204,140,.36), 0 0 0 1px rgba(236,204,140,.5);
+    }
+  }
+
+  .card.chosen{
+    transform:translateX(-50%) translateY(-4px) rotate(0deg) scale(1.3);
+    z-index:5; cursor:default; animation:none;
+    transition:transform .55s cubic-bezier(.2,.8,.25,1);
+  }
+  .card.chosen .inner{
+    transform:perspective(1000px) rotateY(180deg);
+    transition:transform .85s cubic-bezier(.25,.7,.2,1) .3s;
+  }
+  .card.chosen .face{
+    box-shadow:0 26px 46px -18px rgba(0,0,0,.9), 0 0 46px -6px rgba(238,206,142,.44), 0 0 0 1px rgba(238,206,142,.55);
+  }
+  .spread.picked .card:not(.chosen){
+    opacity:0; pointer-events:none;
+    transform:translateX(-50%) translateX(calc(var(--x) * 1.22)) translateY(calc(var(--y) + 34px)) rotate(calc(var(--r) * 1.3)) scale(.88);
+    transition:transform .5s ease, opacity .4s ease;
+  }
+  .spread.single .card{ pointer-events:none; }
+  .spread.instant .card,
+  .spread.instant .card .inner{ transition:none !important; animation:none !important; }
+  .spread.instant .card{ opacity:1; }
+
+  /* ---------- result panel ---------- */
+  .result{
+    position:relative; overflow:hidden;
+    margin-top:6px;
+    padding:26px 22px 22px;
+    border-radius:22px;
+    border:1px solid rgba(232,201,138,.24);
+    background:linear-gradient(180deg, rgba(255,246,226,.078) 0%, rgba(255,246,226,.028) 46%, rgba(255,246,226,.042) 100%);
+    box-shadow:0 30px 60px -34px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,246,226,.14);
+    opacity:0; transform:translateY(16px);
+    transition:opacity .55s ease, transform .6s cubic-bezier(.2,.8,.25,1);
+    scroll-margin-top:16px;
+  }
+  .result.show{ opacity:1; transform:none; }
+  .result::before{
+    content:""; position:absolute; top:0; left:50%; transform:translateX(-50%);
+    width:58%; height:1px;
+    background:linear-gradient(90deg, transparent, rgba(240,214,158,.72), transparent);
+  }
+  .res-head{ text-align:center; }
+  .res-num{
+    font-family:'Bodoni Moda', Georgia, serif; font-size:10.5px;
+    letter-spacing:.28em; text-indent:.28em; color:var(--gold);
+  }
+  .res-name{
+    margin-top:8px;
+    font-family:'Hahmlet', serif; font-weight:600;
+    font-size:25px; letter-spacing:.02em; color:var(--cream);
+  }
+  .res-name .en{
+    display:block; margin-top:4px;
+    font-family:'Bodoni Moda', Georgia, serif; font-weight:400;
+    font-size:11px; letter-spacing:.24em; text-indent:.24em;
+    color:rgba(232,201,138,.68); text-transform:uppercase;
+  }
+  .res-answer{
+    margin-top:17px; text-align:center;
+    font-family:'Hahmlet', serif; font-weight:500;
+    font-size:21px; line-height:1.52; letter-spacing:-.01em;
+    color:#fbf4e4; word-break:keep-all; text-wrap:balance;
+  }
+  .res-answer .quo{ color:rgba(232,201,138,.6); }
+  .res-divider{
+    display:flex; align-items:center; gap:12px;
+    margin:19px 4px 17px; color:var(--gold);
+  }
+  .res-divider::before, .res-divider::after{
+    content:""; flex:1; height:1px;
+    background:linear-gradient(90deg, transparent, rgba(232,201,138,.34));
+  }
+  .res-divider::after{ transform:scaleX(-1); }
+  .res-divider svg{ width:12px; height:12px; flex:0 0 auto; opacity:.85; }
+
+  .idx-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:10px; }
+  .idx-label{ font-size:12.5px; letter-spacing:.02em; color:#b7add1; }
+  .idx-num{ display:inline-flex; align-items:baseline; }
+  .idx-num #idx-value{
+    font-family:'Bodoni Moda', Georgia, serif; font-weight:500;
+    font-size:30px; line-height:1; color:var(--gold-bright);
+    letter-spacing:.01em; font-variant-numeric:tabular-nums;
+  }
+  .idx-num .pct{
+    margin-left:2px;
+    font-family:'Pretendard', sans-serif; font-weight:500;
+    font-size:14px; color:rgba(232,201,138,.78);
+  }
+  .idx-bar{
+    position:relative; height:3px; border-radius:999px;
+    background:rgba(255,246,226,.1);
+  }
+  .idx-fill{
+    position:relative; height:100%; width:0%;
+    border-radius:999px;
+    background:linear-gradient(90deg, #b98d4d, #f5e1b4 70%, #fff3d6);
+    box-shadow:0 0 12px rgba(240,210,150,.55);
+  }
+  .idx-fill::after{
+    content:""; position:absolute; right:-3px; top:50%;
+    width:7px; height:7px; border-radius:50%;
+    background:#fff3d6; transform:translateY(-50%);
+    box-shadow:0 0 10px rgba(255,230,170,.9);
+  }
+  .res-advice{
+    margin-top:22px; padding-top:18px;
+    border-top:1px solid rgba(255,246,226,.09);
+  }
+  .adv-label{
+    display:inline-flex; align-items:center; gap:7px;
+    font-size:11px; letter-spacing:.16em; color:var(--gold);
+  }
+  .adv-label::before{ content:"✦"; font-size:9px; }
+  .adv-text{
+    margin-top:8px;
+    font-size:14.5px; line-height:1.72; color:var(--cream-dim);
+    word-break:keep-all;
+  }
+  .res-actions{
+    margin-top:24px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .copy-box{
+    margin-top:12px; padding:13px 14px 12px;
+    border-radius:14px;
+    border:1px solid rgba(232,201,138,.22);
+    background:rgba(8,6,20,.42);
+  }
+  .copy-head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    margin-bottom:8px;
+  }
+  .copy-title{
+    font-size:11px; letter-spacing:.14em; color:var(--gold);
+  }
+  .copy-how{
+    font-size:11px; letter-spacing:.01em; color:rgba(190,180,215,.58);
+  }
+  .copy-text{
+    display:block; width:100%; min-height:150px;
+    margin:0; padding:0; border:0; outline:none; resize:none;
+    background:transparent; color:#e6def3;
+    font-family:'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    font-size:16px; line-height:1.62; letter-spacing:-.005em;
+    -webkit-user-select:text; user-select:text;
+    -webkit-touch-callout:default;
+    white-space:pre-wrap; overflow:hidden;
+    appearance:none; -webkit-appearance:none;
+  }
+  .copy-text:focus{ outline:none; }
+
+  /* ---------- @ohoraaus threads banner ---------- */
+  .res-links{
+    margin-top:20px; padding:15px 16px 16px;
+    border-radius:16px;
+    border:1px solid rgba(232,201,138,.22);
+    background:
+      radial-gradient(125% 145% at 0% 0%, rgba(126,86,176,.22), transparent 58%),
+      radial-gradient(120% 130% at 100% 105%, rgba(214,168,102,.12), transparent 62%),
+      rgba(8,6,20,.42);
+    text-align:center;
+  }
+  .res-links .rl-note{
+    font-size:12.5px; line-height:1.6; letter-spacing:.015em;
+    color:rgba(196,186,222,.76); word-break:keep-all;
+  }
+  .rl-btn{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    min-height:46px; margin-top:11px; padding:0 16px;
+    border-radius:13px;
+    border:1px solid rgba(232,201,138,.38);
+    background:linear-gradient(135deg, rgba(255,246,226,.075), rgba(255,246,226,.025));
+    color:var(--gold-bright); text-decoration:none;
+    font-size:14.5px; font-weight:600; letter-spacing:-.01em;
+    transition:background .25s ease, border-color .25s ease, transform .16s ease;
+    touch-action:manipulation;
+  }
+  .rl-btn:active{ transform:scale(.985); }
+  .rl-btn:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
+  .rl-btn .ic{
+    width:15px; height:15px; flex:0 0 auto;
+    fill:none; stroke:currentColor; stroke-width:1.7;
+    stroke-linecap:round; stroke-linejoin:round;
+    opacity:.9;
+  }
+  .rl-btn .rl-arrow{
+    font-size:13px; line-height:1; color:rgba(232,201,138,.82);
+    transform:translateY(-1px);
+  }
+  @media (hover:hover){
+    .rl-btn:hover{ background:rgba(255,246,226,.085); border-color:rgba(232,201,138,.58); }
+  }
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom));
+    transform:translate(-50%, 10px);
+    z-index:60; max-width:calc(100vw - 40px);
+    padding:12px 20px; border-radius:20px;
+    background:rgba(28,20,50,.94);
+    text-align:center; line-height:1.5;
+    border:1px solid rgba(232,201,138,.42);
+    color:var(--cream); font-size:13.5px; letter-spacing:.01em;
+    box-shadow:0 18px 40px -14px rgba(0,0,0,.8), 0 0 24px -8px rgba(236,204,140,.3);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    opacity:0; pointer-events:none;
+    transition:opacity .28s ease, transform .32s cubic-bezier(.2,.8,.25,1);
+  }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+  /* ---------- wide screens ---------- */
+  @media (min-width: 880px){
+    .title{ font-size:38px; }
+    .emblem{ width:118px; height:118px; }
+    #reading.has-result.shell{ max-width:980px; }
+    #reading.has-result .read-grid{
+      display:grid;
+      grid-template-columns:minmax(0, 1fr) minmax(0, 432px);
+      column-gap:48px;
+      align-items:start;
+    }
+    #reading.has-result .stage{ padding-top:26px; }
+    #reading.has-result .pick-hint{ display:none; }
+    #reading.has-result .result{ margin-top:26px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:.01ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.01ms !important;
+      scroll-behavior:auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+<svg id="sky" aria-hidden="true" focusable="false"></svg>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ============ inline SVG sprite: gradients, card back, 16 card illustrations ============ -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute; overflow:hidden">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f9e9c4"/>
+      <stop offset=".5" stop-color="#d8b06a"/>
+      <stop offset="1" stop-color="#b88b4b"/>
+    </linearGradient>
+    <linearGradient id="goldFill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7e3b7" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#c69a55" stop-opacity=".5"/>
+    </linearGradient>
+    <radialGradient id="backBg" cx="50%" cy="32%" r="82%">
+      <stop offset="0" stop-color="#31205c"/>
+      <stop offset=".55" stop-color="#1c1439"/>
+      <stop offset="1" stop-color="#120d27"/>
+    </radialGradient>
+
+    <!-- card back -->
+    <symbol id="cardBack" viewBox="0 0 200 320">
+      <rect x="7" y="7" width="186" height="306" rx="16" fill="url(#backBg)" stroke="url(#gold)" stroke-width="1.4"/>
+      <rect x="15" y="15" width="170" height="290" rx="10" fill="none" stroke="url(#gold)" stroke-width=".7" opacity=".55"/>
+      <rect x="21" y="21" width="158" height="278" rx="7" fill="none" stroke="url(#gold)" stroke-width=".4" opacity=".35"/>
+      <circle cx="28" cy="28" r="1.8" fill="url(#gold)"/>
+      <circle cx="172" cy="28" r="1.8" fill="url(#gold)"/>
+      <circle cx="28" cy="292" r="1.8" fill="url(#gold)"/>
+      <circle cx="172" cy="292" r="1.8" fill="url(#gold)"/>
+      <path d="M100 34 l5 7 -5 7 -5 -7 Z" fill="none" stroke="url(#gold)" stroke-width=".9"/>
+      <path d="M58 48 H88 M112 48 H142" stroke="url(#gold)" stroke-width=".6" opacity=".55"/>
+      <circle cx="100" cy="160" r="60" fill="none" stroke="url(#gold)" stroke-width=".6" opacity=".55" stroke-dasharray="1 5.5" stroke-linecap="round"/>
+      <circle cx="100" cy="160" r="49" fill="none" stroke="url(#gold)" stroke-width=".8" opacity=".8"/>
+      <path d="M112 128 C90 132 76 150 79 170 C82 188 98 198 118 193 C98 187 88 168 94 150 C98 140 104 133 112 128 Z" fill="url(#goldFill)" stroke="url(#gold)" stroke-width="1"/>
+      <path d="M112 146 L115 155 L124 158 L115 161 L112 170 L109 161 L100 158 L109 155 Z" fill="url(#gold)"/>
+      <path d="M46 92 l2.2 5.5 5.5 2.2 -5.5 2.2 -2.2 5.5 -2.2 -5.5 -5.5 -2.2 5.5 -2.2 Z" fill="url(#gold)" opacity=".75"/>
+      <path d="M154 228 l2.2 5.5 5.5 2.2 -5.5 2.2 -2.2 5.5 -2.2 -5.5 -5.5 -2.2 5.5 -2.2 Z" fill="url(#gold)" opacity=".75"/>
+      <circle cx="150" cy="96" r="1.2" fill="#f3ddb0"/>
+      <circle cx="52" cy="222" r="1.2" fill="#f3ddb0"/>
+      <circle cx="100" cy="244" r="1.6" fill="url(#gold)" opacity=".7"/>
+      <path d="M70 284 H92 M108 284 H130" stroke="url(#gold)" stroke-width=".6" opacity=".6"/>
+      <path d="M100 272 l4 6 -4 6 -4 -6 Z" fill="none" stroke="url(#gold)" stroke-width=".8" opacity=".85"/>
+    </symbol>
+
+    <!-- I. 달 -->
+    <symbol id="art-moon" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="47" fill="none" stroke="url(#gold)" stroke-width=".8" opacity=".5" stroke-dasharray="1 6" stroke-linecap="round"/>
+      <path d="M78 22 C50 28 32 54 40 80 C45 96 61 102 78 96 C56 89 46 68 53 51 C58 36 67 27 78 22 Z" fill="url(#goldFill)" stroke="url(#gold)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M86 36 L89 44 L97 47 L89 50 L86 58 L83 50 L75 47 L83 44 Z" fill="url(#gold)"/>
+      <path d="M90 76 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 Z" fill="url(#gold)" opacity=".85"/>
+      <circle cx="32" cy="30" r="1.5" fill="url(#gold)"/>
+      <circle cx="26" cy="54" r="1.1" fill="url(#gold)" opacity=".8"/>
+      <circle cx="100" cy="24" r="1.2" fill="url(#gold)" opacity=".8"/>
+      <circle cx="56" cy="64" r="1.6" fill="url(#gold)" opacity=".9"/>
+    </symbol>
+
+    <!-- II. 별 -->
+    <symbol id="art-star" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="44" fill="none" stroke="url(#gold)" stroke-width=".8" opacity=".55"/>
+      <circle cx="60" cy="60" r="52" fill="none" stroke="url(#gold)" stroke-width=".5" opacity=".4" stroke-dasharray="1 6" stroke-linecap="round"/>
+      <path d="M60 14 C63 44 70 52 106 60 C70 68 63 76 60 106 C57 76 50 68 14 60 C50 52 57 44 60 14 Z" fill="url(#goldFill)" stroke="url(#gold)" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M84 26 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4 Z" fill="url(#gold)"/>
+      <path d="M30 80 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="url(#gold)" opacity=".85"/>
+      <circle cx="92" cy="86" r="1.6" fill="url(#gold)"/>
+      <circle cx="32" cy="30" r="1.4" fill="url(#gold)" opacity=".8"/>
+    </symbol>
+
+    <!-- III. 편지 -->
+    <symbol id="art-letter" viewBox="0 0 120 120">
+      <rect x="22" y="40" width="76" height="50" rx="5" fill="url(#goldFill)" fill-opacity=".12" stroke="url(#gold)" stroke-width="2"/>
+      <path d="M23 44 L60 70 L97 44" fill="none" stroke="url(#gold)" stroke-width="2"/>
+      <path d="M24 88 L48 66 M96 88 L72 66" fill="none" stroke="url(#gold)" stroke-width="1.4" opacity=".7"/>
+      <path d="M60 86 C57 82 50 79 50 73 C50 68 54 65 57 66.5 C59 67.3 60 69.3 60 69.3 C60 69.3 61 67.3 63 66.5 C66 65 70 68 70 73 C70 79 63 82 60 86 Z" fill="url(#gold)"/>
+      <path d="M60 14 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="url(#gold)" opacity=".9"/>
+      <circle cx="30" cy="28" r="1.4" fill="url(#gold)" opacity=".8"/>
+      <circle cx="92" cy="24" r="1.6" fill="url(#gold)" opacity=".8"/>
+      <circle cx="98" cy="72" r="1.3" fill="url(#gold)" opacity=".7"/>
+      <circle cx="22" cy="64" r="1.2" fill="url(#gold)" opacity=".7"/>
+    </symbol>
+
+    <!-- IV. 시계 -->
+    <symbol id="art-clock" viewBox="0 0 120 120">
+      <path d="M54 28 h12 v-7 h-12 Z" fill="none" stroke="url(#gold)" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="60" cy="14" r="5" fill="none" stroke="url(#gold)" stroke-width="1.8"/>
+      <circle cx="60" cy="63" r="35" fill="url(#goldFill)" fill-opacity=".1" stroke="url(#gold)" stroke-width="2.2"/>
+      <circle cx="60" cy="63" r="28.5" fill="none" stroke="url(#gold)" stroke-width=".7" opacity=".6"/>
+      <path d="M60 34 v6 M60 86 v6 M31 63 h6 M83 63 h6" fill="none" stroke="url(#gold)" stroke-width="2"/>
+      <path d="M45 40 l3.5 3.5 M75 40 l-3.5 3.5 M45 86 l3.5 -3.5 M75 86 l-3.5 -3.5" fill="none" stroke="url(#gold)" stroke-width="1.4" opacity=".75" stroke-linecap="round"/>
+      <path d="M60 63 L48 56" fill="none" stroke="url(#gold)" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M60 63 L76 54" fill="none" stroke="url(#gold)" stroke-width="1.9" stroke-linecap="round"/>
+      <circle cx="60" cy="63" r="3.2" fill="url(#gold)"/>
+      <path d="M92 30 C98 38 100 46 100 54" fill="none" stroke="url(#gold)" stroke-width="1.2" opacity=".6" stroke-dasharray="1 4" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- V. 열쇠 -->
+    <symbol id="art-key" viewBox="0 0 120 120">
+      <circle cx="34" cy="86" r="15" fill="url(#goldFill)" fill-opacity=".12" stroke="url(#gold)" stroke-width="2.2"/>
+      <circle cx="34" cy="86" r="5" fill="none" stroke="url(#gold)" stroke-width="1.8"/>
+      <path d="M45 75 L93 27" fill="none" stroke="url(#gold)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M86 34 L93 41 M80.5 39.5 L86 45 M75.5 44.5 L79.5 48.5" fill="none" stroke="url(#gold)" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M104 14 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="url(#gold)" opacity=".9"/>
+      <circle cx="22" cy="42" r="1.5" fill="url(#gold)"/>
+      <circle cx="100" cy="70" r="1.5" fill="url(#gold)" opacity=".8"/>
+      <circle cx="56" cy="22" r="1.2" fill="url(#gold)" opacity=".8"/>
+    </symbol>
+
+    <!-- VI. 나비 -->
+    <symbol id="art-butterfly" viewBox="0 0 120 120">
+      <path d="M58 44 C46 26 22 26 20 44 C18 58 36 64 58 58 Z" fill="url(#goldFill)" fill-opacity=".14" stroke="url(#gold)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M62 44 C74 26 98 26 100 44 C102 58 84 64 62 58 Z" fill="url(#goldFill)" fill-opacity=".14" stroke="url(#gold)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M58 62 C44 62 32 74 38 88 C44 98 56 90 58 74 Z" fill="none" stroke="url(#gold)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M62 62 C76 62 88 74 82 88 C76 98 64 90 62 74 Z" fill="none" stroke="url(#gold)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M60 42 V88" fill="none" stroke="url(#gold)" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="60" cy="38" r="3.2" fill="url(#gold)"/>
+      <path d="M58 36 C54 28 48 27 45 22 M62 36 C66 28 72 27 75 22" fill="none" stroke="url(#gold)" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="36" cy="44" r="4.5" fill="none" stroke="url(#gold)" stroke-width="1.4" opacity=".8"/>
+      <circle cx="84" cy="44" r="4.5" fill="none" stroke="url(#gold)" stroke-width="1.4" opacity=".8"/>
+      <circle cx="44" cy="78" r="2" fill="url(#gold)" opacity=".8"/>
+      <circle cx="76" cy="78" r="2" fill="url(#gold)" opacity=".8"/>
+      <path d="M47 54 C51 54 55 55 57 56 M73 54 C69 54 65 55 63 56" fill="none" stroke="url(#gold)" stroke-width="1.2" opacity=".7" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- VII. 촛불 -->
+    <symbol id="art-candle" viewBox="0 0 120 120">
+      <path d="M60 10 C69 22 70 32 60 42 C50 32 51 22 60 10 Z" fill="url(#goldFill)" stroke="url(#gold)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M60 22 C64 28 64 33 60 38 C56 33 56 28 60 22 Z" fill="url(#gold)" opacity=".9"/>
+      <path d="M60 42 V50" fill="none" stroke="url(#gold)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M25 24 l-6 -5 M95 24 l6 -5 M22 40 h-8 M98 40 h8" fill="none" stroke="url(#gold)" stroke-width="1.4" opacity=".6" stroke-linecap="round"/>
+      <rect x="45" y="50" width="30" height="44" rx="4" fill="url(#goldFill)" fill-opacity=".12" stroke="url(#gold)" stroke-width="2"/>
+      <path d="M48 51 v6 a2.6 2.6 0 0 0 5 0 v-6" fill="url(#goldFill)" fill-opacity=".22" stroke="url(#gold)" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M67 51 v8 a2.6 2.6 0 0 0 5 0 v-8" fill="url(#goldFill)" fill-opacity=".22" stroke="url(#gold)" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M40 96 C46 92 52 94 60 96 C68 94 74 92 80 96" fill="none" stroke="url(#gold)" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M30 99 H90" fill="none" stroke="url(#gold)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="24" cy="64" r="1.5" fill="url(#gold)" opacity=".8"/>
+      <circle cx="98" cy="72" r="1.3" fill="url(#gold)" opacity=".7"/>
+      <path d="M98 56 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="url(#gold)" opacity=".8"/>
+    </symbol>
+
+    <!-- VIII. 파도 -->
+    <symbol id="art-wave" viewBox="0 0 120 120">
+      <path d="M8 68 C22 50 40 48 52 60 C60 68 70 68 73 57 C75 47 68 40 60 43 C68 32 86 36 88 54 C90 68 100 74 112 64" fill="none" stroke="url(#gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M68 54 C66 50 62 49 58 52" fill="none" stroke="url(#gold)" stroke-width="1.3" opacity=".75" stroke-linecap="round"/>
+      <path d="M8 86 C24 70 42 72 54 84 C62 92 72 92 78 82 C84 72 98 74 112 86" fill="none" stroke="url(#gold)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M8 99 C26 89 44 93 58 99 C72 105 88 99 112 95" fill="none" stroke="url(#gold)" stroke-width="1.8" opacity=".85" stroke-linecap="round"/>
+      <path d="M88 14 l2.6 6 6 2.6 -6 2.6 -2.6 6 -2.6 -6 -6 -2.6 6 -2.6 Z" fill="url(#gold)"/>
+      <circle cx="30" cy="26" r="1.6" fill="url(#gold)" opacity=".85"/>
+      <circle cx="52" cy="18" r="1.2" fill="url(#gold)" opacity=".7"/>
+      <circle cx="102" cy="38" r="1.4" fill="url(#gold)" opacity=".8"/>
+      <path d="M14 32 C22 26 32 26 40 32" fill="none" stroke="url(#gold)" stroke-width="1.2" opacity=".45" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- IX. 거울 -->
+    <symbol id="art-mirror" viewBox="0 0 120 120">
+      <ellipse cx="60" cy="48" rx="27" ry="34" fill="url(#goldFill)" fill-opacity=".1" stroke="url(#gold)" stroke-width="2.4"/>
+      <ellipse cx="60" cy="48" rx="20" ry="26.5" fill="none" stroke="url(#gold)" stroke-width="1" opacity=".75"/>
+      <path d="M60 82 V104" fill="none" stroke="url(#gold)" stroke-width="4.5" stroke-linecap="round"/>
+      <ellipse cx="60" cy="86" rx="6" ry="2.6" fill="none" stroke="url(#gold)" stroke-width="1.4"/>
+      <path d="M60 12 v-4 M87 22 l4 -3 M33 22 l-4 -3" fill="none" stroke="url(#gold)" stroke-width="1.4" opacity=".6" stroke-linecap="round"/>
+      <path d="M55 36 L58 43 L65 46 L58 49 L55 56 L52 49 L45 46 L52 43 Z" fill="url(#gold)"/>
+      <path d="M70 62 l2 4 4 2 -4 2 -2 4 -2 -4 -4 -2 4 -2 Z" fill="url(#gold)" opacity=".75"/>
+      <path d="M50 60 C54 52 66 40 72 36" fill="none" stroke="url(#gold)" stroke-width="1.2" opacity=".45" stroke-linecap="round"/>
+      <circle cx="100" cy="24" r="1.5" fill="url(#gold)" opacity=".8"/>
+      <circle cx="20" cy="44" r="1.3" fill="url(#gold)" opacity=".7"/>
+    </symbol>
+
+    <!-- X. 별똥별 -->
+    <symbol id="art-shootingstar" viewBox="0 0 120 120">
+      <path d="M34 18 L39.5 33 L54.5 38.5 L39.5 44 L34 59 L28.5 44 L13.5 38.5 L28.5 33 Z" fill="url(#goldFill)" stroke="url(#gold)" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M50 54 C66 64 82 72 108 88" fill="none" stroke="url(#gold)" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M54 44 C70 52 86 58 110 68" fill="none" stroke="url(#gold)" stroke-width="1.8" opacity=".8" stroke-linecap="round"/>
+      <path d="M46 64 C60 76 72 84 94 98" fill="none" stroke="url(#gold)" stroke-width="1.8" opacity=".7" stroke-linecap="round"/>
+      <path d="M74 78 l2 4.5 4.5 2 -4.5 2 -2 4.5 -2 -4.5 -4.5 -2 4.5 -2 Z" fill="url(#gold)" opacity=".85"/>
+      <circle cx="92" cy="58" r="1.5" fill="url(#gold)" opacity=".8"/>
+      <circle cx="66" cy="94" r="1.4" fill="url(#gold)" opacity=".8"/>
+      <circle cx="100" cy="36" r="1.3" fill="url(#gold)" opacity=".6"/>
+      <circle cx="16" cy="82" r="1.4" fill="url(#gold)" opacity=".7"/>
+    </symbol>
+
+    <!-- XI. 등대 -->
+    <symbol id="art-lighthouse" viewBox="0 0 120 120">
+      <path d="M69 31 L98 20 M68 37 L98 47 M51 31 L22 20 M52 37 L22 47" fill="none" stroke="url(#gold)" stroke-width="1.3" opacity=".55" stroke-linecap="round"/>
+      <path d="M48 94 L53 46 H67 L72 94 Z" fill="url(#goldFill)" fill-opacity=".12" stroke="url(#gold)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M52 60 H68 M50 76 H70" fill="none" stroke="url(#gold)" stroke-width="1.6" opacity=".8" stroke-linecap="round"/>
+      <path d="M45 46 H75 M51 46 V39 H69 V46" fill="none" stroke="url(#gold)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M54 39 V30 H66 V39" fill="none" stroke="url(#gold)" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M52 30 L60 19 L68 30 Z" fill="none" stroke="url(#gold)" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="60" cy="34.5" r="3" fill="url(#gold)"/>
+      <path d="M30 94 C38 88 46 90 52 94 C58 88 66 90 72 94 C78 88 84 90 90 94" fill="none" stroke="url(#gold)" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M20 99 H100" fill="none" stroke="url(#gold)" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M26 106 C36 102 46 106 56 106 C66 102 78 106 94 104" fill="none" stroke="url(#gold)" stroke-width="1.4" opacity=".7" stroke-linecap="round"/>
+      <path d="M96 66 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="url(#gold)" opacity=".8"/>
+      <circle cx="24" cy="64" r="1.4" fill="url(#gold)" opacity=".7"/>
+    </symbol>
+
+    <!-- XII. 깃털 -->
+    <symbol id="art-feather" viewBox="0 0 120 120">
+      <path d="M22 102 C44 82 62 56 94 18" fill="none" stroke="url(#gold)" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M94 18 C74 20 56 32 46 50 C38 66 30 84 22 102 C44 92 54 78 64 62 C74 48 86 30 94 18 Z" fill="url(#goldFill)" fill-opacity=".12" stroke="url(#gold)" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M44 74 C38 70 36 62 38 54 M54 62 C48 56 46 48 50 40 M64 50 C60 44 60 36 64 28 M74 38 C72 32 74 26 80 22" fill="none" stroke="url(#gold)" stroke-width="1.3" opacity=".75" stroke-linecap="round"/>
+      <path d="M50 78 C56 82 62 86 70 88 M60 66 C68 70 74 72 82 72 M70 54 C78 56 86 56 92 54 M80 42 C86 42 92 42 98 38" fill="none" stroke="url(#gold)" stroke-width="1.3" opacity=".75" stroke-linecap="round"/>
+      <path d="M20 34 l2.2 5.5 5.5 2.2 -5.5 2.2 -2.2 5.5 -2.2 -5.5 -5.5 -2.2 5.5 -2.2 Z" fill="url(#gold)" opacity=".85"/>
+      <circle cx="36" cy="22" r="1.4" fill="url(#gold)" opacity=".7"/>
+      <circle cx="102" cy="76" r="1.4" fill="url(#gold)" opacity=".7"/>
+    </symbol>
+
+    <!-- XIII. 동백꽃 -->
+    <symbol id="art-camellia" viewBox="0 0 120 120">
+      <g fill="url(#goldFill)" fill-opacity=".12" stroke="url(#gold)" stroke-width="1.9" stroke-linejoin="round">
+        <path d="M60 58 C47 48 47 30 60 20 C73 30 73 48 60 58 Z"/>
+        <path d="M60 58 C47 48 47 30 60 20 C73 30 73 48 60 58 Z" transform="rotate(72 60 58)"/>
+        <path d="M60 58 C47 48 47 30 60 20 C73 30 73 48 60 58 Z" transform="rotate(144 60 58)"/>
+        <path d="M60 58 C47 48 47 30 60 20 C73 30 73 48 60 58 Z" transform="rotate(216 60 58)"/>
+        <path d="M60 58 C47 48 47 30 60 20 C73 30 73 48 60 58 Z" transform="rotate(288 60 58)"/>
+      </g>
+      <g fill="none" stroke="url(#gold)" stroke-width="1.4" opacity=".8" transform="rotate(36 60 58)">
+        <path d="M60 58 C52 52 52 42 60 35 C68 42 68 52 60 58 Z"/>
+        <path d="M60 58 C52 52 52 42 60 35 C68 42 68 52 60 58 Z" transform="rotate(72 60 58)"/>
+        <path d="M60 58 C52 52 52 42 60 35 C68 42 68 52 60 58 Z" transform="rotate(144 60 58)"/>
+        <path d="M60 58 C52 52 52 42 60 35 C68 42 68 52 60 58 Z" transform="rotate(216 60 58)"/>
+        <path d="M60 58 C52 52 52 42 60 35 C68 42 68 52 60 58 Z" transform="rotate(288 60 58)"/>
+      </g>
+      <circle cx="60" cy="58" r="4.5" fill="url(#gold)"/>
+      <path d="M48 97 C30 97 20 84 22 70 C36 70 48 80 48 97 Z" fill="url(#goldFill)" fill-opacity=".12" stroke="url(#gold)" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M72 97 C90 97 100 84 98 70 C84 70 72 80 72 97 Z" fill="url(#goldFill)" fill-opacity=".12" stroke="url(#gold)" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M46 90 C38 84 32 78 27 74 M46 88 C36 88 29 86 24 84 M74 90 C82 84 88 78 93 74 M74 88 C84 88 91 86 96 84" fill="none" stroke="url(#gold)" stroke-width="1.2" opacity=".7" stroke-linecap="round"/>
+      <path d="M102 24 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="url(#gold)" opacity=".85"/>
+    </symbol>
+
+    <!-- XIV. 찻잔 -->
+    <symbol id="art-teacup" viewBox="0 0 120 120">
+      <path d="M52 46 C46 38 58 32 52 22 C50 18 52 14 56 12 M68 46 C62 38 74 32 68 22 C66 18 68 14 72 12" fill="none" stroke="url(#gold)" stroke-width="1.8" opacity=".65" stroke-linecap="round"/>
+      <ellipse cx="60" cy="56" rx="26" ry="5.5" fill="url(#goldFill)" fill-opacity=".1" stroke="url(#gold)" stroke-width="2"/>
+      <path d="M34 56 C34 72 44 86 60 86 C76 86 86 72 86 56" fill="url(#goldFill)" fill-opacity=".1" stroke="url(#gold)" stroke-width="2"/>
+      <path d="M86 62 C97 62 100 74 86 77" fill="none" stroke="url(#gold)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M60 75 C58 72 53 70 53 66 C53 63 56 61 58 62 C59.4 62.6 60 64 60 64 C60 64 60.6 62.6 62 62 C64 61 67 63 67 66 C67 70 62 72 60 75 Z" fill="url(#gold)" opacity=".92"/>
+      <path d="M30 91 C40 87 80 87 90 91" fill="none" stroke="url(#gold)" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M40 97 H80" fill="none" stroke="url(#gold)" stroke-width="1.4" opacity=".6" stroke-linecap="round"/>
+      <path d="M92 30 l2 4.5 4.5 2 -4.5 2 -2 4.5 -2 -4.5 -4.5 -2 4.5 -2 Z" fill="url(#gold)" opacity=".8"/>
+      <circle cx="26" cy="36" r="1.4" fill="url(#gold)" opacity=".7"/>
+    </symbol>
+
+    <!-- XV. 문 -->
+    <symbol id="art-door" viewBox="0 0 120 120">
+      <path d="M34 100 V54 C34 34 45 20 60 20 C75 20 86 34 86 54 V100" fill="none" stroke="url(#gold)" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M42 100 V56 C42 42 48 32 60 30" fill="none" stroke="url(#gold)" stroke-width="1.2" opacity=".6"/>
+      <path d="M66 36 V100" fill="none" stroke="url(#gold)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M66 46 C72 58 72 78 66 100" fill="none" stroke="url(#gold)" stroke-width="1.2" opacity=".7"/>
+      <circle cx="61" cy="74" r="2.6" fill="none" stroke="url(#gold)" stroke-width="1.6"/>
+      <path d="M70 60 L94 48 M70 72 L100 72 M70 84 L92 94" fill="none" stroke="url(#gold)" stroke-width="1.2" opacity=".5" stroke-linecap="round"/>
+      <path d="M86 58 l2 4.5 4.5 2 -4.5 2 -2 4.5 -2 -4.5 -4.5 -2 4.5 -2 Z" fill="url(#gold)" opacity=".8"/>
+      <path d="M26 100 H94" fill="none" stroke="url(#gold)" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="100" cy="86" r="1.4" fill="url(#gold)" opacity=".7"/>
+      <circle cx="26" cy="30" r="1.4" fill="url(#gold)" opacity=".7"/>
+    </symbol>
+
+    <!-- XVI. 실타래 -->
+    <symbol id="art-thread" viewBox="0 0 120 120">
+      <path d="M24 30 V90 M64 30 V90" fill="none" stroke="url(#gold)" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="44" cy="30" rx="20" ry="6" fill="url(#goldFill)" fill-opacity=".15" stroke="url(#gold)" stroke-width="2"/>
+      <ellipse cx="44" cy="90" rx="20" ry="6" fill="url(#goldFill)" fill-opacity=".15" stroke="url(#gold)" stroke-width="2"/>
+      <path d="M25 42 C34 47 54 47 63 42 M25 54 C34 59 54 59 63 54 M25 66 C34 71 54 71 63 66 M25 78 C34 83 54 83 63 78" fill="none" stroke="url(#gold)" stroke-width="1.4" opacity=".75" stroke-linecap="round"/>
+      <path d="M63 56 C82 50 96 62 90 76 C85 88 68 88 66 76 C64 66 76 60 86 68 C94 76 90 92 78 102" fill="none" stroke="url(#gold)" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="78" cy="102" r="2.4" fill="url(#gold)"/>
+      <path d="M100 22 l2.4 6 6 2.4 -6 2.4 -2.4 6 -2.4 -6 -6 -2.4 6 -2.4 Z" fill="url(#gold)" opacity=".85"/>
+      <circle cx="102" cy="56" r="1.3" fill="url(#gold)" opacity=".7"/>
+      <circle cx="16" cy="62" r="1.3" fill="url(#gold)" opacity=".7"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main id="app">
+  <!-- ============ 1. 고민 입력 ============ -->
+  <section id="home" class="screen shell home">
+    <div class="home-hero">
+      <div class="emblem" aria-hidden="true">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="57" fill="none" stroke="url(#gold)" stroke-width=".7" opacity=".45" stroke-dasharray="1 7" stroke-linecap="round"/>
+          <use href="#art-moon"></use>
+        </svg>
+      </div>
+      <div class="overline">MIDNIGHT TAROT SALON</div>
+      <h1 class="title">그 사람은 지금<br><span class="hl">나를 생각</span>하고 있을까?</h1>
+      <p class="subtitle">말 못 한 그 마음, 카드 한 장에 살며시 물어볼게요.</p>
+    </div>
+
+    <form id="q-form" class="ask" autocomplete="off">
+      <label class="ask-label" for="q-input">
+        <span>그 사람의 이니셜, 또는 마음에 걸리는 한 줄</span>
+        <span class="opt">선택</span>
+      </label>
+      <input id="q-input" class="q-input" type="text" maxlength="60" placeholder="예) J, 또는 요즘 연락이 뜸해요" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="submit" class="btn primary cta">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8Z"/></svg>
+        타로 카드 펼치기
+      </button>
+      <p class="cta-note">✦ 카드 5장 중 한 장을 골라요 ✦</p>
+    </form>
+
+    <section id="history-sec" class="history" hidden aria-label="최근 뽑은 기록">
+      <h2 class="history-head">최근 뽑은 기록</h2>
+      <ul id="history-list" class="history-list"></ul>
+    </section>
+
+    <p class="foot">오늘의 마음은 재미로만 읽어 주세요 ✦</p>
+  </section>
+
+  <!-- ============ 2·3. 카드 뽑기 + 결과 ============ -->
+  <section id="reading" class="screen shell reading" hidden>
+    <div class="read-top">
+      <button id="btn-home" type="button" class="link-btn">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>
+        처음으로
+      </button>
+      <span class="brand-tiny">MIDNIGHT TAROT</span>
+      <span class="balance" aria-hidden="true"></span>
+    </div>
+
+    <p id="read-q" class="read-q" hidden><span class="q-mark">Q.</span><span id="read-q-text"></span></p>
+
+    <div class="read-grid">
+      <div class="stage">
+        <p id="pick-hint" class="pick-hint">마음을 따라, 끌리는 카드 한 장을 골라줘</p>
+        <div id="spread" class="spread" role="group" aria-label="타로 카드 다섯 장"></div>
+      </div>
+
+      <div id="result" class="result" hidden>
+        <div class="res-head">
+          <div class="res-num" id="res-num">CARD I</div>
+          <h2 class="res-name"><span id="res-name">달</span><span class="en" id="res-en">The Moon</span></h2>
+        </div>
+        <p class="res-answer"><span class="quo">“</span><span id="res-answer"></span><span class="quo">”</span></p>
+        <div class="res-divider" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2Z" fill="currentColor"/></svg>
+        </div>
+        <div class="res-index">
+          <div class="idx-head">
+            <span class="idx-label">그 사람의 생각 지수</span>
+            <span class="idx-num"><span id="idx-value">0</span><span class="pct">%</span></span>
+          </div>
+          <div class="idx-bar" id="idx-bar" role="progressbar" aria-label="생각 지수" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="idx-fill" id="idx-fill"></div>
+          </div>
+        </div>
+        <div class="res-advice">
+          <span class="adv-label">한 줄 조언</span>
+          <p class="adv-text" id="res-advice"></p>
+        </div>
+        <div class="res-actions">
+          <button id="btn-copy" type="button" class="btn primary">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2.2"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H16"/></svg>
+            결과 문구 복사하기
+          </button>
+          <button id="btn-redraw" type="button" class="btn ghost">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/></svg>
+            다시 뽑기
+          </button>
+        </div>
+        <div id="copy-box" class="copy-box" hidden>
+          <div class="copy-head">
+            <span class="copy-title">복사용 문구</span>
+            <span class="copy-how">길게 눌러 전체 선택 · 복사</span>
+          </div>
+          <textarea id="copy-text" class="copy-text" readonly rows="7" aria-label="복사용 결과 문구"></textarea>
+        </div>
+
+        <aside class="res-links" aria-label="@ohoraaus 스레드 안내">
+          <p class="rl-note">이 타로 만든 사람 구경하러 가기</p>
+          <a class="rl-btn" href="https://www.threads.com/@ohoraaus" target="_blank" rel="noopener noreferrer">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/></svg>
+            <span>@ohoraaus 스레드 구경하기</span>
+            <span class="rl-arrow" aria-hidden="true">↗</span>
+          </a>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================= 카드 데이터 (16종) ================= */
+  var CARDS = [
+    { id:'moon', num:'I', name:'달', en:'The Moon', art:'art-moon', pct:82,
+      answer:'연락할까 말까, 카톡창만 열었다 닫는 중',
+      advice:'그쪽도 먼저 못 거는 사람이야. 길게 쓰지 말고 가벼운 안부 한 줄이면 충분해.' },
+    { id:'star', num:'II', name:'별', en:'The Star', art:'art-star', pct:91,
+      answer:'지금 막 네 생각하다가 잠깐 멈칫했어',
+      advice:'타이밍이 나쁘지 않아. 오늘 밤, 기대 없이 가볍게 안부를 건네봐.' },
+    { id:'letter', num:'III', name:'편지', en:'The Letter', art:'art-letter', pct:86,
+      answer:'네가 했던 말 한마디를 계속 곱씹고 있어',
+      advice:'그 말이 꽤 오래 남았나 봐. 짧게라도 사과나 덧붙일 말을 건네보면 풀려.' },
+    { id:'clock', num:'IV', name:'시계', en:'The Clock', art:'art-clock', pct:74,
+      answer:'겉으론 쿨한 척해도 네 소식 은근히 신경 쓰는 중',
+      advice:'타이밍을 재는 중이야. 너가 먼저 가볍게 움직이면 반응이 훨씬 빨라.' },
+    { id:'key', num:'V', name:'열쇠', en:'The Key', art:'art-key', pct:68,
+      answer:'아직 마음의 문을 다 열진 않았지만, 네가 가진 열쇠는 맞아',
+      advice:'조심스러워하는 중이니 조급하게 확인하지 말고 한 뼘씩 가까워져.' },
+    { id:'butterfly', num:'VI', name:'나비', en:'The Butterfly', art:'art-butterfly', pct:79,
+      answer:'괜히 네 SNS를 한 번 더 들어갔다 나왔어',
+      advice:'흥미는 확실해. 스토리에 가볍게 반응하는 정도가 딱 좋은 시작이야.' },
+    { id:'candle', num:'VII', name:'촛불', en:'The Candle', art:'art-candle', pct:70,
+      answer:'네가 생각날 때마다 작게 불씨 하나 켜두는 중',
+      advice:'아직 작게 타오르는 단계야. 꾸준한 관심이 불씨를 키워줄 거야.' },
+    { id:'wave', num:'VIII', name:'파도', en:'The Wave', art:'art-wave', pct:77,
+      answer:'밀려왔다 빠져나가는 중, 그래도 결국 네 쪽으로 다시 밀려와',
+      advice:'오르내림은 정상이야. 연락이 잠깐 뜸해도 흔들리지 말고 리듬을 지켜봐.' },
+    { id:'mirror', num:'IX', name:'거울', en:'The Mirror', art:'art-mirror', pct:88,
+      answer:'너를 보면 자기도 모르게 웃는 얼굴이 되어 있어',
+      advice:'호감이 꽤 드러나 있어. 너도 솔직하게 웃어 주면 온도가 더 올라가.' },
+    { id:'shootingstar', num:'X', name:'별똥별', en:'The Shooting Star', art:'art-shootingstar', pct:63,
+      answer:'짧게 스쳐 갔지만 그 순간 꽤 오래 머물렀어',
+      advice:'좋은 기억은 있지만 길게 이어지진 않아. 다시 떠오르게 할 한 마디가 필요해.' },
+    { id:'lighthouse', num:'XI', name:'등대', en:'The Lighthouse', art:'art-lighthouse', pct:84,
+      answer:'멀리서라도 네가 잘 지내는지 계속 보고 있어',
+      advice:'마음은 있지만 다가오는 게 느려. 네가 불빛을 한 번 깜빡여주면 알아챌 거야.' },
+    { id:'feather', num:'XII', name:'깃털', en:'The Feather', art:'art-feather', pct:72,
+      answer:'가볍게 던진 말이 마음에 오래 내려앉아 있어',
+      advice:'사소한 말을 오래 기억하는 사람이야. 구체적인 칭찬 한마디가 잘 먹혀.' },
+    { id:'camellia', num:'XIII', name:'동백꽃', en:'The Camellia', art:'art-camellia', pct:89,
+      answer:'말은 안 해도 널 아끼는 마음은 꽤 오래가고 있어',
+      advice:'표현이 적을 뿐 마음은 깊어. 의심하기보다 안정적으로 곁을 지켜줘.' },
+    { id:'teacup', num:'XIV', name:'찻잔', en:'The Teacup', art:'art-teacup', pct:76,
+      answer:'같이 마신 시간을 괜히 다시 떠올리고 있어',
+      advice:'그때가 좋았다는 뜻이야. 다음 약속은 그 편했던 곳으로 자연스럽게 이어가 봐.' },
+    { id:'door', num:'XV', name:'문', en:'The Door', art:'art-door', pct:71,
+      answer:'먼저 다가오길 기다리면서 살짝 빈틈을 남겨두는 중',
+      advice:'신호는 이미 주고 있어. 한 걸음만 내디뎌봐. “나도 보고 싶었어”면 충분해.' },
+    { id:'thread', num:'XVI', name:'실타래', en:'The Thread', art:'art-thread', pct:66,
+      answer:'안 뗀 게 아니라, 아직 끊지 못하고 붙잡고 있어',
+      advice:'미련과 고민 사이를 맴돌고 있어. 너가 확실한 온도를 보여주면 방향이 잡혀.' }
+  ];
+  var BY_ID = {};
+  CARDS.forEach(function(c){ BY_ID[c.id] = c; });
+
+  var PREFIX = 'mindtarot.v1.rec.';
+  var MAX_KEEP = 12;
+  var SHOW_RECENT = 3;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var homeEl = $('home'), readingEl = $('reading');
+  var qForm = $('q-form'), qInput = $('q-input');
+  var historySec = $('history-sec'), historyList = $('history-list');
+  var readQ = $('read-q'), readQText = $('read-q-text');
+  var spreadEl = $('spread'), pickHint = $('pick-hint');
+  var resultEl = $('result');
+  var resNum = $('res-num'), resName = $('res-name'), resEn = $('res-en');
+  var resAnswer = $('res-answer'), resAdvice = $('res-advice');
+  var idxValue = $('idx-value'), idxFill = $('idx-fill'), idxBar = $('idx-bar');
+  var btnHome = $('btn-home'), btnCopy = $('btn-copy'), btnRedraw = $('btn-redraw');
+  var copyBox = $('copy-box'), copyText = $('copy-text');
+  var toastEl = $('toast');
+
+  var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  var state = { q:'', cards:[], picked:false, current:null };
+  var revealTimer = 0, pctRAF = 0, toastTimer = 0;
+
+  /* ================= 한밤의 별하늘 ================= */
+  (function buildSky(){
+    var svg = $('sky');
+    if(!svg) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    svg.setAttribute('viewBox', '0 0 1000 1400');
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    var seed = 20261216;
+    function rnd(){ seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    for(var i=0;i<82;i++){
+      var c = document.createElementNS(NS, 'circle');
+      var x = rnd()*1000, y = rnd()*1400, r = rnd()*1.4 + 0.5;
+      c.setAttribute('cx', x.toFixed(1));
+      c.setAttribute('cy', y.toFixed(1));
+      c.setAttribute('r', r.toFixed(2));
+      c.setAttribute('fill', rnd() > 0.68 ? '#f6e3b8' : '#ddd6f5');
+      c.setAttribute('opacity', (rnd()*0.42 + 0.2).toFixed(2));
+      if(rnd() > 0.42){
+        c.setAttribute('class', 'tw');
+        c.style.animationDuration = (rnd()*4 + 3).toFixed(1) + 's';
+        c.style.animationDelay = (-rnd()*6).toFixed(1) + 's';
+      }
+      svg.appendChild(c);
+    }
+    var sparks = [[140,190,7],[862,330,9],[770,990,6],[214,1110,8],[520,86,5],[430,760,5],[640,1240,7]];
+    sparks.forEach(function(s){
+      var x = s[0], y = s[1], z = s[2];
+      var p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', 'M'+x+' '+(y-z)+' L'+(x+z*0.22)+' '+(y-z*0.22)+' L'+(x+z)+' '+y+' L'+(x+z*0.22)+' '+(y+z*0.22)+' L'+x+' '+(y+z)+' L'+(x-z*0.22)+' '+(y+z*0.22)+' L'+(x-z)+' '+y+' L'+(x-z*0.22)+' '+(y-z*0.22)+' Z');
+      p.setAttribute('fill', '#f5dfae');
+      p.setAttribute('opacity', '.5');
+      p.setAttribute('class', 'tw');
+      p.style.animationDuration = (4 + z*0.1).toFixed(1) + 's';
+      p.style.animationDelay = (-rnd()*6).toFixed(1) + 's';
+      svg.appendChild(p);
+    });
+  })();
+
+  /* ================= 유틸 ================= */
+  function shuffle(arr){
+    for(var i = arr.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function pickFive(){
+    return shuffle(CARDS.slice()).slice(0, 5);
+  }
+
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2400);
+  }
+
+  /* ================= 화면 전환 ================= */
+  function showScreen(name){
+    var isHome = (name === 'home');
+    homeEl.hidden = !isHome;
+    readingEl.hidden = isHome;
+    if(isHome){
+      qInput.value = state.q || '';
+      renderHistory();
+    }
+  }
+
+  function setQuestion(q){
+    var t = (q || '').trim();
+    if(t){ readQText.textContent = t; readQ.hidden = false; }
+    else { readQText.textContent = ''; readQ.hidden = true; }
+  }
+
+  /* ================= 카드 만들기 ================= */
+  function cardEl(card, pos, extra, label){
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = ('card ' + pos + ' ' + (extra || '')).trim();
+    btn.dataset.card = card.id;
+    btn.setAttribute('aria-label', label || (card.name + ' 타로 카드'));
+    btn.innerHTML =
+      '<span class="inner">' +
+        '<span class="face back"><svg viewBox="0 0 200 320" aria-hidden="true" focusable="false"><use href="#cardBack"></use></svg></span>' +
+        '<span class="face front">' +
+          '<span class="front-num">' + card.num + '</span>' +
+          '<span class="front-art"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#' + card.art + '"></use></svg></span>' +
+          '<span class="front-name">' + card.name + '</span>' +
+        '</span>' +
+      '</span>';
+    return btn;
+  }
+
+  function buildSpread(){
+    spreadEl.className = 'spread';
+    spreadEl.textContent = '';
+    state.cards.forEach(function(c, i){
+      var btn = cardEl(c, 'p' + i, '', (i + 1) + '번째 타로 카드 뒤집기');
+      btn.dataset.i = String(i);
+      btn.style.animationDelay = (i * 70) + 'ms';
+      spreadEl.appendChild(btn);
+    });
+  }
+
+  /* ================= 1 → 2단계: 카드 펼치기 ================= */
+  function startSpread(q){
+    clearTimeout(revealTimer);
+    cancelAnimationFrame(pctRAF);
+    state.q = (q || '').trim().slice(0, 60);
+    state.picked = false;
+    state.current = null;
+    state.cards = pickFive();
+    readingEl.classList.remove('has-result');
+    resultEl.classList.remove('show');
+    resultEl.hidden = true;
+    setQuestion(state.q);
+    buildSpread();
+    showScreen('reading');
+    try{ window.scrollTo(0, 0); }catch(_){}
+  }
+
+  /* ================= 2 → 3단계: 카드 뽑기 ================= */
+  spreadEl.addEventListener('click', function(e){
+    var btn = e.target && e.target.closest ? e.target.closest('.card') : null;
+    if(!btn || state.picked) return;
+    if(btn.dataset.i == null) return;
+    pickCard(Number(btn.dataset.i));
+  });
+
+  function pickCard(i){
+    if(state.picked) return;
+    var card = state.cards[i];
+    var btn = spreadEl.querySelector('.card[data-i="' + i + '"]');
+    if(!card || !btn) return;
+    var at = Date.now();
+    state.picked = true;
+    state.current = { card: card, q: state.q, at: at };
+
+    spreadEl.classList.add('picked');
+    btn.classList.add('chosen');
+    readingEl.classList.add('has-result');
+
+    if(navigator.vibrate){ try{ navigator.vibrate(8); }catch(_){} }
+
+    clearTimeout(revealTimer);
+    var wait = reduced ? 60 : 1120;
+    revealTimer = setTimeout(function(){
+      showResult(card, state.q, true);
+      saveRecord(card.id, state.q, at);
+    }, wait);
+  }
+
+  /* ================= 결과 표시 ================= */
+  function showResult(card, q, animate){
+    state.current = { card: card, q: q };
+    resNum.textContent = 'CARD ' + card.num;
+    resName.textContent = card.name;
+    resEn.textContent = card.en;
+    resAnswer.textContent = card.answer;
+    resAdvice.textContent = card.advice;
+    setQuestion(q);
+    copyBox.hidden = true;
+    copyText.value = '';
+
+    resultEl.hidden = false;
+    if(animate){
+      resultEl.classList.remove('show');
+      void resultEl.offsetWidth;
+      requestAnimationFrame(function(){ resultEl.classList.add('show'); });
+    } else {
+      resultEl.classList.add('show');
+    }
+    animatePct(card.pct, animate);
+
+    if(animate){
+      setTimeout(function(){
+        try{
+          var r = resultEl.getBoundingClientRect();
+          if(r.bottom > window.innerHeight - 16){
+            resultEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+          }
+        }catch(_){}
+      }, 80);
+    }
+  }
+
+  function animatePct(target, animate){
+    cancelAnimationFrame(pctRAF);
+    idxBar.setAttribute('aria-valuenow', String(target));
+    if(!animate || reduced){
+      idxValue.textContent = String(target);
+      idxFill.style.width = target + '%';
+      return;
+    }
+    var t0 = performance.now(), dur = 950;
+    idxValue.textContent = '0';
+    idxFill.style.width = '0%';
+    var step = function(t){
+      var p = Math.min(1, (t - t0) / dur);
+      var e = 1 - Math.pow(1 - p, 3);
+      var v = Math.round(target * e);
+      idxValue.textContent = String(v);
+      idxFill.style.width = (target * e).toFixed(2) + '%';
+      if(p < 1) pctRAF = requestAnimationFrame(step);
+    };
+    pctRAF = requestAnimationFrame(step);
+  }
+
+  /* ================= 최근 기록 (localStorage, 키별 저장) ================= */
+  function saveRecord(cardId, q, at){
+    try{
+      var key = PREFIX + at.toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+      localStorage.setItem(key, JSON.stringify({ at: at, q: (q || '').slice(0, 60), card: cardId }));
+    }catch(_){ return; }
+    pruneRecords();
+  }
+
+  function recordKeys(){
+    var keys = [];
+    try{
+      for(var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if(k && k.indexOf(PREFIX) === 0) keys.push(k);
+      }
+    }catch(_){}
+    return keys;
+  }
+
+  function pruneRecords(){
+    try{
+      var keys = recordKeys();
+      if(keys.length <= MAX_KEEP) return;
+      var items = keys.map(function(k){
+        var at = 0;
+        try{ at = (JSON.parse(localStorage.getItem(k)) || {}).at || 0; }catch(_){}
+        return { k: k, at: at };
+      }).sort(function(a, b){ return b.at - a.at; });
+      items.slice(MAX_KEEP).forEach(function(it){
+        try{ localStorage.removeItem(it.k); }catch(_){}
+      });
+    }catch(_){}
+  }
+
+  function loadRecords(){
+    var out = [];
+    recordKeys().forEach(function(k){
+      try{
+        var v = JSON.parse(localStorage.getItem(k));
+        if(v && BY_ID[v.card] && typeof v.at === 'number'){
+          out.push({ key: k, at: v.at, q: (typeof v.q === 'string' ? v.q : ''), card: v.card });
+        }
+      }catch(_){}
+    });
+    out.sort(function(a, b){ return b.at - a.at; });
+    return out;
+  }
+
+  function fmtTime(at){
+    var d = new Date(at), now = new Date();
+    var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+    var sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    if(sameDay) return '오늘 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    return (d.getMonth() + 1) + '.' + d.getDate();
+  }
+
+  function renderHistory(){
+    var recs = loadRecords();
+    historyList.textContent = '';
+    if(!recs.length){ historySec.hidden = true; return; }
+    historySec.hidden = false;
+    recs.slice(0, SHOW_RECENT).forEach(function(rec){
+      var c = BY_ID[rec.card];
+      if(!c) return;
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'h-item';
+
+      var icon = document.createElement('span');
+      icon.className = 'h-icon';
+      icon.innerHTML = '<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#' + c.art + '"></use></svg>';
+
+      var main = document.createElement('span');
+      main.className = 'h-main';
+      var nameRow = document.createElement('span');
+      nameRow.className = 'h-name';
+      var nm = document.createElement('span'); nm.textContent = c.name;
+      var en = document.createElement('span'); en.className = 'en'; en.textContent = c.en;
+      nameRow.appendChild(nm); nameRow.appendChild(en);
+      var ans = document.createElement('span');
+      ans.className = 'h-ans';
+      ans.textContent = c.answer;
+      main.appendChild(nameRow); main.appendChild(ans);
+
+      var time = document.createElement('span');
+      time.className = 'h-time';
+      time.textContent = fmtTime(rec.at);
+
+      b.appendChild(icon); b.appendChild(main); b.appendChild(time);
+      b.addEventListener('click', function(){ openRecord(rec); });
+      li.appendChild(b);
+      historyList.appendChild(li);
+    });
+  }
+
+  function openRecord(rec){
+    var c = BY_ID[rec.card];
+    if(!c) return;
+    clearTimeout(revealTimer);
+    cancelAnimationFrame(pctRAF);
+    state.q = rec.q || '';
+    state.picked = true;
+    state.cards = [c];
+    state.current = { card: c, q: state.q };
+
+    readingEl.classList.add('has-result');
+    spreadEl.className = 'spread single instant picked';
+    spreadEl.textContent = '';
+    var btn = cardEl(c, 'p2', 'chosen', '뽑았던 카드 — ' + c.name);
+    btn.dataset.i = '0';
+    spreadEl.appendChild(btn);
+
+    showResult(c, state.q, false);
+    showScreen('reading');
+    try{ window.scrollTo(0, 0); }catch(_){}
+  }
+
+  /* ================= 결과 문구 복사 ================= */
+  function buildCopyText(){
+    var cur = state.current;
+    if(!cur) return '';
+    var c = cur.card;
+    var lines = ['🔮 그 사람은 지금 나를 생각하고 있을까?', ''];
+    if(cur.q) lines.push('Q. ' + cur.q, '');
+    lines.push(c.num + '. ' + c.name + ' (' + c.en + ')');
+    lines.push('“' + c.answer + '”');
+    lines.push('생각 지수 ' + c.pct + '%');
+    lines.push('');
+    lines.push('한 줄 조언');
+    lines.push(c.advice);
+    return lines.join('\n');
+  }
+
+  function legacyCopy(text){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      ta.style.fontSize = '16px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(_){ ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }catch(_){ return false; }
+  }
+
+  function copyResult(){
+    var text = buildCopyText();
+    if(!text) return;
+    /* Always show the plain text so it can be pressed and held to copy on iPhone. */
+    copyText.value = text;
+    copyBox.hidden = false;
+    copyText.style.height = 'auto';
+    copyText.style.height = Math.max(150, copyText.scrollHeight + 4) + 'px';
+    var box = copyBox.getBoundingClientRect();
+    if(box.bottom > window.innerHeight - 12){
+      try{ copyBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' }); }catch(_){}
+    }
+    var ok = legacyCopy(text);
+    if(ok) showToast('결과 문구를 복사했어요 ✦');
+    else showToast('복사가 안 되면 아래 문구를 길게 눌러 주세요');
+  }
+
+  /* ================= 이벤트 연결 ================= */
+  qForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var q = (qInput.value || '').trim().slice(0, 60);
+    try{ qInput.blur(); }catch(_){}
+    startSpread(q);
+  });
+
+  btnHome.addEventListener('click', function(){
+    clearTimeout(revealTimer);
+    cancelAnimationFrame(pctRAF);
+    showScreen('home');
+    try{ window.scrollTo(0, 0); }catch(_){}
+  });
+
+  btnRedraw.addEventListener('click', function(){
+    startSpread(state.q);
+  });
+
+  btnCopy.addEventListener('click', copyResult);
+
+  /* ================= 시작 ================= */
+  showScreen('home');
+})();
+</script>
+</body>
+</html>

@@ -606,12 +606,13 @@
   }
   .ad-btn{
     display:flex; align-items:center; justify-content:center; gap:8px;
-    min-height:48px; margin-top:12px; padding:0 16px;
+    min-height:48px; margin-top:12px; padding:8px 14px;
     border-radius:13px;
     border:1px solid rgba(255,236,196,.5);
     background:linear-gradient(135deg, #f3dcae 0%, #dfbc7c 52%, #cfa361 100%);
     color:#1a1330; text-decoration:none;
-    font-size:14.5px; font-weight:700; letter-spacing:-.01em;
+    font-size:clamp(13px, 3.75vw, 14.5px); font-weight:700; letter-spacing:-.01em;
+    line-height:1.35; word-break:keep-all; text-wrap:balance;
     box-shadow:0 14px 30px -16px rgba(214,168,102,.65), inset 0 1px 0 rgba(255,255,255,.5);
     transition:filter .25s ease, transform .16s ease;
     touch-action:manipulation;

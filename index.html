@@ -77,8 +77,8 @@
     padding-right:22px;
     padding-bottom:calc(42px + env(safe-area-inset-bottom));
   }
-  #home.shell{ padding-top: calc(26px + env(safe-area-inset-top)); }
-  #reading.shell{ max-width:486px; padding-top: calc(10px + env(safe-area-inset-top)); }
+  #home.shell{ padding-top: calc(64px + env(safe-area-inset-top)); }
+  #reading.shell{ max-width:486px; padding-top: calc(58px + env(safe-area-inset-top)); }
 
   /* ---------- home ---------- */
   .home-hero{ position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; }
@@ -421,7 +421,7 @@
     box-shadow:0 30px 60px -34px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,246,226,.14);
     opacity:0; transform:translateY(16px);
     transition:opacity .55s ease, transform .6s cubic-bezier(.2,.8,.25,1);
-    scroll-margin-top:16px;
+    scroll-margin-top:68px;
   }
   .result.show{ opacity:1; transform:none; }
   .result::before{
@@ -637,6 +637,61 @@
     font-size:10.5px; line-height:1.55; letter-spacing:.005em;
     color:rgba(190,180,215,.62); word-break:keep-all;
   }
+
+  /* ---------- language switcher ---------- */
+  .lang-bar{
+    position:fixed; left:0; right:0; top:0; z-index:40;
+    display:flex; justify-content:center;
+    padding: calc(10px + env(safe-area-inset-top)) 12px 14px;
+    pointer-events:none;
+    background:linear-gradient(180deg, rgba(11,9,25,.94) 0%, rgba(11,9,25,.82) 62%, rgba(11,9,25,0) 100%);
+  }
+  .lang-group{
+    pointer-events:auto;
+    display:inline-flex; align-items:center; gap:2px;
+    padding:3px; border-radius:999px;
+    border:1px solid rgba(232,201,138,.26);
+    background:rgba(13,10,32,.78);
+    box-shadow:0 12px 26px -16px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,246,226,.07);
+    -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  }
+  .lang-btn{
+    appearance:none; -webkit-appearance:none; border:0; background:transparent; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center;
+    min-height:30px; padding:4px 11px; border-radius:999px;
+    font-family:'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Hiragino Sans', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    font-size:11.5px; font-weight:500; letter-spacing:.02em; line-height:1.2;
+    color:rgba(214,205,236,.72); white-space:nowrap;
+    transition:background .22s ease, color .22s ease, box-shadow .22s ease;
+    touch-action:manipulation;
+  }
+  .lang-btn:hover{ color:var(--cream); }
+  .lang-btn:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  .lang-btn[aria-pressed="true"]{
+    color:#271b0c; font-weight:700;
+    background:linear-gradient(135deg, #f7e4b9 0%, #e4c07d 52%, #c99c55 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 4px 12px -6px rgba(228,192,125,.7);
+  }
+  @media (max-width:350px){
+    .lang-btn{ padding:4px 8px; font-size:11px; }
+  }
+  html[lang="en"] .res-name .en,
+  html[lang="en"] .h-name .en{ display:none; }
+  html[lang="ja"] body{
+    font-family:'Pretendard', -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  }
+  html[lang="zh-Hant"] body{
+    font-family:'Pretendard', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Heiti TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+  }
+  html[lang="ja"] .title, html[lang="ja"] .res-name, html[lang="ja"] .res-answer, html[lang="ja"] .read-q, html[lang="ja"] .h-name, html[lang="ja"] .ad-title,
+  html[lang="zh-Hant"] .title, html[lang="zh-Hant"] .res-name, html[lang="zh-Hant"] .res-answer, html[lang="zh-Hant"] .read-q, html[lang="zh-Hant"] .h-name, html[lang="zh-Hant"] .ad-title{
+    font-family:'Hahmlet', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', 'Noto Serif TC', 'Songti TC', serif;
+  }
+  html[lang="ja"] .title, html[lang="zh-Hant"] .title{ letter-spacing:0; }
+  html[lang="zh-Hant"] .title, html[lang="zh-Hant"] .res-answer, html[lang="zh-Hant"] .subtitle, html[lang="zh-Hant"] .adv-text, html[lang="zh-Hant"] .ad-title, html[lang="zh-Hant"] .rl-note, html[lang="zh-Hant"] .ad-disclosure, html[lang="zh-Hant"] .cta-note, html[lang="zh-Hant"] .history-head, html[lang="zh-Hant"] .ask-label{
+    word-break:normal; letter-spacing:0;
+  }
+  html[lang="ja"] .ad-disclosure, html[lang="ja"] .rl-note, html[lang="ja"] .adv-text, html[lang="ja"] .subtitle{ letter-spacing:0; }
 
   /* ---------- toast ---------- */
   .toast{
@@ -1145,6 +1200,15 @@
 </svg>
 
 <main id="app">
+  <nav id="lang-bar" class="lang-bar" aria-label="언어 선택">
+    <div class="lang-group" role="group" aria-label="Language">
+      <button type="button" class="lang-btn" data-lang="ko" lang="ko" aria-pressed="true">한국어</button>
+      <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false">EN</button>
+      <button type="button" class="lang-btn" data-lang="ja" lang="ja" aria-pressed="false">日本語</button>
+      <button type="button" class="lang-btn" data-lang="zh" lang="zh-Hant" aria-pressed="false">繁體中文</button>
+    </div>
+  </nav>
+
   <!-- ============ 1. 고민 입력 ============ -->
   <section id="home" class="screen shell home">
     <div class="home-hero">
@@ -1155,29 +1219,29 @@
         </svg>
       </div>
       <div class="overline">MIDNIGHT TAROT SALON</div>
-      <h1 class="title">그 사람은 지금<br><span class="hl">나를 생각</span>하고 있을까?</h1>
-      <p class="subtitle">말 못 한 그 마음, 카드 한 장에 살며시 물어볼게요.</p>
+      <h1 class="title" id="home-title">그 사람은 지금<br><span class="hl">나를 생각</span>하고 있을까?</h1>
+      <p class="subtitle" id="home-subtitle">말 못 한 그 마음, 카드 한 장에 살며시 물어볼게요.</p>
     </div>
 
     <form id="q-form" class="ask" autocomplete="off">
       <label class="ask-label" for="q-input">
-        <span>그 사람의 이니셜, 또는 마음에 걸리는 한 줄</span>
-        <span class="opt">선택</span>
+        <span id="ask-label-text">그 사람의 이니셜, 또는 마음에 걸리는 한 줄</span>
+        <span class="opt" id="ask-opt">선택</span>
       </label>
       <input id="q-input" class="q-input" type="text" maxlength="60" placeholder="예) J, 또는 요즘 연락이 뜸해요" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button type="submit" class="btn primary cta">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8Z"/></svg>
-        타로 카드 펼치기
+        <span id="cta-text">타로 카드 펼치기</span>
       </button>
-      <p class="cta-note">✦ 카드 5장 중 한 장을 골라요 ✦</p>
+      <p class="cta-note" id="cta-note">✦ 카드 5장 중 한 장을 골라요 ✦</p>
     </form>
 
     <section id="history-sec" class="history" hidden aria-label="최근 뽑은 기록">
-      <h2 class="history-head">최근 뽑은 기록</h2>
+      <h2 class="history-head" id="history-head">최근 뽑은 기록</h2>
       <ul id="history-list" class="history-list"></ul>
     </section>
 
-    <p class="foot">오늘의 마음은 재미로만 읽어 주세요 ✦</p>
+    <p class="foot" id="foot-note">오늘의 마음은 재미로만 읽어 주세요 ✦</p>
   </section>
 
   <!-- ============ 2·3. 카드 뽑기 + 결과 ============ -->
@@ -1185,7 +1249,7 @@
     <div class="read-top">
       <button id="btn-home" type="button" class="link-btn">
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>
-        처음으로
+        <span id="back-text">처음으로</span>
       </button>
       <span class="brand-tiny">MIDNIGHT TAROT</span>
       <span class="balance" aria-hidden="true"></span>
@@ -1210,7 +1274,7 @@
         </div>
         <div class="res-index">
           <div class="idx-head">
-            <span class="idx-label">그 사람의 생각 지수</span>
+            <span class="idx-label" id="idx-label">그 사람의 생각 지수</span>
             <span class="idx-num"><span id="idx-value">0</span><span class="pct">%</span></span>
           </div>
           <div class="idx-bar" id="idx-bar" role="progressbar" aria-label="생각 지수" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -1218,45 +1282,45 @@
           </div>
         </div>
         <div class="res-advice">
-          <span class="adv-label">한 줄 조언</span>
+          <span class="adv-label" id="adv-label">한 줄 조언</span>
           <p class="adv-text" id="res-advice"></p>
         </div>
         <div class="res-actions">
           <button id="btn-copy" type="button" class="btn primary">
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2.2"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H16"/></svg>
-            결과 문구 복사하기
+            <span id="copy-btn-text">결과 문구 복사하기</span>
           </button>
           <button id="btn-redraw" type="button" class="btn ghost">
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/></svg>
-            다시 뽑기
+            <span id="redraw-btn-text">다시 뽑기</span>
           </button>
         </div>
         <div id="copy-box" class="copy-box" hidden>
           <div class="copy-head">
-            <span class="copy-title">복사용 문구</span>
-            <span class="copy-how">길게 눌러 전체 선택 · 복사</span>
+            <span class="copy-title" id="copy-title">복사용 문구</span>
+            <span class="copy-how" id="copy-how">길게 눌러 전체 선택 · 복사</span>
           </div>
           <textarea id="copy-text" class="copy-text" readonly rows="7" aria-label="복사용 결과 문구"></textarea>
         </div>
 
-        <aside class="res-links" aria-label="@ohoraaus 스레드 안내">
-          <p class="rl-note">이 타로 만든 사람 구경하러 가기</p>
+        <aside class="res-links" id="res-links" aria-label="@ohoraaus 스레드 안내">
+          <p class="rl-note" id="rl-note">이 타로 만든 사람 구경하러 가기</p>
           <a class="rl-btn" href="https://www.threads.com/@ohoraaus" target="_blank" rel="noopener noreferrer">
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/></svg>
-            <span>@ohoraaus 스레드 구경하기</span>
+            <span id="rl-btn-text">@ohoraaus 스레드 구경하기</span>
             <span class="rl-arrow" aria-hidden="true">↗</span>
           </a>
         </aside>
 
-        <aside class="res-ad" aria-label="오늘의 추천 아이템">
-          <span class="ad-label">오늘의 기분 전환</span>
-          <p class="ad-title">오늘의 속마음에 어울리는 바디미스트 추천</p>
+        <aside class="res-ad" id="res-ad" aria-label="오늘의 추천 아이템">
+          <span class="ad-label" id="ad-label">오늘의 기분 전환</span>
+          <p class="ad-title" id="ad-title">오늘의 속마음에 어울리는 바디미스트 추천</p>
           <a id="coupang-link" class="ad-btn" href="https://link.coupang.com/a/jA09CZHQke" target="_blank" rel="noopener noreferrer">
             <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="8" height="12" rx="2.5"/><path d="M10 8V6h4v2"/><path d="M12 3v3"/></svg>
-            <span>오늘 기분 전환용 향수, 바디템 보기</span>
+            <span id="ad-btn-text">오늘 기분 전환용 향수, 바디템 보기</span>
             <span class="rl-arrow" aria-hidden="true">↗</span>
           </a>
-          <p class="ad-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+          <p class="ad-disclosure" id="ad-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
         </aside>
       </div>
     </div>
@@ -1365,6 +1429,438 @@
   var BY_ID = {};
   CARDS.forEach(function(c){ BY_ID[c.id] = c; });
 
+  /* ================= 다국어 (한국어 · English · 日本語 · 繁體中文) ================= */
+  var CARD_I18N = {
+    moon: {
+      en: { name:'The Moon', answer:'Wondering whether to text you — they’ve opened and closed the chat a dozen times', advice:'They’re just as hesitant to reach out first. No need for a long message; a light hello is enough.' },
+      ja: { name:'月', answer:'連絡しようか迷って、トーク画面を開いては閉じているところ', advice:'向こうも先に連絡できずにいるみたい。長く書かなくて大丈夫、軽いあいさつ一言で十分だよ。' },
+      zh: { name:'月亮', answer:'在想著要不要聯絡你，聊天視窗開了又關、關了又開', advice:'對方也是不敢先開口的人。不用寫太長，輕輕一句問候就夠了。' }
+    },
+    star: {
+      en: { name:'The Star', answer:'They were just thinking of you and suddenly paused', advice:'The timing isn’t bad. Tonight, send a light hello without expecting much.' },
+      ja: { name:'星', answer:'今ちょうどあなたのことを考えて、ふと手が止まったところ', advice:'タイミングは悪くないよ。今夜、期待しすぎずに軽く連絡してみて。' },
+      zh: { name:'星星', answer:'剛剛才在想你，想著想著突然停了一下', advice:'時機還不錯。今晚放下期待，輕鬆地打聲招呼吧。' }
+    },
+    letter: {
+      en: { name:'The Letter', answer:'They keep replaying one thing you said', advice:'That remark seems to have stayed with them. Even a short apology or a small follow-up could smooth things over.' },
+      ja: { name:'手紙', answer:'あなたが言ったひと言を、ずっと噛みしめているよ', advice:'その言葉がけっこう長く残っているみたい。短くても謝ったり言葉を足したりすると、ほどけるよ。' },
+      zh: { name:'信', answer:'一直反覆想著你說過的那一句話', advice:'那句話似乎留在心裡很久了。就算只是短短道個歉、補上一句話，也會慢慢解開。' }
+    },
+    clock: {
+      en: { name:'The Clock', answer:'They act cool on the outside, but they’re quietly keeping tabs on you', advice:'They’re waiting for the right moment. If you make the first light move, they’ll respond much faster.' },
+      ja: { name:'時計', answer:'平然を装ってるけど、あなたの近況をこっそり気にしているよ', advice:'タイミングをうかがっている状態。あなたが先に軽く動くと、反応がぐっと早くなるよ。' },
+      zh: { name:'時鐘', answer:'表面上裝得酷酷的，其實一直偷偷在意你的消息', advice:'對方在等時機。你先輕輕出擊，反應會快很多。' }
+    },
+    key: {
+      en: { name:'The Key', answer:'They haven’t fully opened their heart yet, but your key fits', advice:'They’re being cautious, so don’t rush to check; move a little closer, one step at a time.' },
+      ja: { name:'鍵', answer:'まだ心の扉を全部開けてはいないけど、あなたが持っている鍵は合ってるよ', advice:'慎重になっているだけだから、急いで確かめずに、少しずつ近づいてね。' },
+      zh: { name:'鑰匙', answer:'還沒完全打開心門，但你手上的鑰匙是對的', advice:'對方只是比較謹慎，別急著確認，一點一點靠近就好。' }
+    },
+    butterfly: {
+      en: { name:'The Butterfly', answer:'They just popped into your social media one more time for no reason', advice:'The interest is definitely there. A light reaction to a story is the perfect start.' },
+      ja: { name:'蝶', answer:'なんとなくあなたのSNSをもう一度のぞいて、そっと出てきたところ', advice:'興味は間違いなくあるよ。ストーリーに軽く反応するくらいがちょうどいい始まり。' },
+      zh: { name:'蝴蝶', answer:'沒來由地又多逛了一次你的社群，逛完才出來', advice:'興趣很明確。對限時動態輕輕回應一下，就是最好的開始。' }
+    },
+    candle: {
+      en: { name:'The Candle', answer:'Every time you cross their mind, they light a tiny flame', advice:'It’s still a small flame. Steady attention will help it grow.' },
+      ja: { name:'ろうそく', answer:'あなたを思い出すたび、小さな火をひとつ灯しているよ', advice:'まだ小さく燃えている段階。続く関心が火を育ててくれるよ。' },
+      zh: { name:'燭火', answer:'每次想起你，就會悄悄點起一小盞火苗', advice:'現在還只是小小的火苗。持續的關心會讓它慢慢燒旺。' }
+    },
+    wave: {
+      en: { name:'The Wave', answer:'Rolling in and pulling out, yet somehow always coming back toward you', advice:'The ups and downs are normal. Even if contact goes quiet for a bit, stay steady and watch the rhythm.' },
+      ja: { name:'波', answer:'押し寄せては引いていくけど、結局またあなたの方へ寄っていくよ', advice:'上がったり下がったりは普通のこと。連絡が少し止んでも揺れずに、リズムを見てみて。' },
+      zh: { name:'海浪', answer:'來了又退去，但最後還是會再往你這邊靠過來', advice:'時高時低很正常。就算聯絡暫時變少，也別晃動，靜靜看著節奏就好。' }
+    },
+    mirror: {
+      en: { name:'The Mirror', answer:'Whenever they see you, they can’t help but smile', advice:'Their fondness shows quite plainly. Smile back honestly, and the warmth will rise.' },
+      ja: { name:'鏡', answer:'あなたを見ると、自分でも気づかないうちに笑顔になっているよ', advice:'好意はけっこう表に出てる。あなたも素直に笑いかけると、もっと温かくなるよ。' },
+      zh: { name:'鏡子', answer:'一看到你，就會不自覺露出笑容', advice:'好感已經蠻明顯了。你也真心笑一個，溫度會再升上去。' }
+    },
+    shootingstar: {
+      en: { name:'The Shooting Star', answer:'It passed by in a flash, but that moment lingered for a while', advice:'There’s a good memory, but it didn’t last long. It needs one line from you to bring it back.' },
+      ja: { name:'流れ星', answer:'一瞬通り過ぎたけれど、その瞬間はけっこう長く残っていたよ', advice:'いい思い出はあるけど長くは続かないみたい。もう一度思い出させるひと言が必要だよ。' },
+      zh: { name:'流星', answer:'匆匆一閃而過，但那一瞬間停留了蠻久', advice:'有過美好的記憶，卻沒有延續太久。需要一句話讓它重新浮現。' }
+    },
+    lighthouse: {
+      en: { name:'The Lighthouse', answer:'Even from afar, they keep watching to see how you’re doing', advice:'Their heart is there, but they’re slow to approach. Flash your light once and they’ll notice.' },
+      ja: { name:'灯台', answer:'遠くからでも、あなたが元気にしているか見守っているよ', advice:'気持ちはあるけど近づくのが遅いみたい。あなたが一度明かりをともせば気づいてくれるよ。' },
+      zh: { name:'燈塔', answer:'就算隔著距離，也一直看著你過得好不好', advice:'心意是有，只是靠近得比較慢。你閃一下光，對方就會察覺的。' }
+    },
+    feather: {
+      en: { name:'The Feather', answer:'A passing remark you tossed out settled gently in their heart', advice:'They hold on to small words for a long time. One specific compliment will land well.' },
+      ja: { name:'羽根', answer:'何気なく放ったひと言が、心に長くとまっているよ', advice:'ささいな言葉を長く覚えている人。具体的なほめ言葉がひとつ効くよ。' },
+      zh: { name:'羽毛', answer:'你隨口說的一句話，悄悄落在心裡很久了', advice:'是很會記住小細節的人。一句具體的稱讚會特別受用。' }
+    },
+    camellia: {
+      en: { name:'The Camellia', answer:'They may not say it, but their care for you has lasted a long time', advice:'They simply show little. The feeling runs deep. Rather than doubt, stay steadily by their side.' },
+      ja: { name:'椿', answer:'口には出さなくても、あなたを大切に思う気持ちはけっこう長く続いているよ', advice:'表に出さないだけで気持ちは深いよ。疑うより、穏やかにそばにいてあげて。' },
+      zh: { name:'山茶花', answer:'嘴上不說，但珍惜你的心意已經持續很久了', advice:'只是不善表達，感情其實很深。與其懷疑，不如安安穩穩陪在旁邊。' }
+    },
+    teacup: {
+      en: { name:'The Teacup', answer:'They’re fondly replaying the time you shared a cup together', advice:'It means they enjoyed that moment. Let the next date drift back to that comfortable place.' },
+      ja: { name:'ティーカップ', answer:'一緒にお茶をした時間を、ふと思い出しているよ', advice:'あの時が良かったという合図。次の約束は、あの居心地のいい場所へ自然につなげてみて。' },
+      zh: { name:'茶杯', answer:'莫名又想起一起喝茶的那段時光', advice:'代表那時候真的很開心。下次的約會，就自然地約在那個舒服的地方吧。' }
+    },
+    door: {
+      en: { name:'The Door', answer:'Waiting for you to come closer first, leaving the door just slightly ajar', advice:'They’ve already given a signal. Just take one step — “I missed you too” is enough.' },
+      ja: { name:'扉', answer:'先に来てくれるのを待ちながら、少しだけ隙間を開けているところ', advice:'合図はもう送ってきているよ。一歩だけでいい、「私も会いたかった」で十分。' },
+      zh: { name:'門', answer:'一邊等你先靠近，一邊悄悄把門留了一點縫', advice:'訊號已經給了。只要踏出一步，「我也想你」就夠了。' }
+    },
+    thread: {
+      en: { name:'The Thread', answer:'It’s not that they’ve let go — they just can’t cut it and are still holding on', advice:'They’re circling between lingering feelings and doubt. Show them a clear temperature and they’ll find their direction.' },
+      ja: { name:'糸玉', answer:'切ったんじゃなくて、まだ切れずに握りしめているんだよ', advice:'未練と迷いの間を行き来している状態。あなたがはっきりした温度を見せれば、方向が定まるよ。' },
+      zh: { name:'線球', answer:'不是放下了，而是還捨不得剪斷、仍然抓著', advice:'在留戀和猶豫之間來回打轉。你給出明確的溫度，對方就會找到方向。' }
+    },
+    compass: {
+      en: { name:'The Compass', answer:'Still unsure which way to go, just fiddling with the compass of the heart', advice:'The longer the hesitation, the more their heart is already leaning one way. Seal the direction with one small plan.' },
+      ja: { name:'羅針盤', answer:'どっちへ進むかまだ決められず、心の舵をいじっているところ', advice:'迷いが長いぶん、心はもう片方に傾いているよ。小さな約束ひとつで方向を決めてあげて。' },
+      zh: { name:'指南針', answer:'還決定不了要往哪走，只是反覆摸著心裡的方向盤', advice:'猶豫越久，心其實越偏向一邊。用一個小小的約定幫它定下方向吧。' }
+    },
+    hourglass: {
+      en: { name:'The Hourglass', answer:'They believe time will sort things out, yet your seat is still left empty', advice:'Sometimes waiting is the answer. But if you stop too, it’s only the falling sand that goes to waste.' },
+      ja: { name:'砂時計', answer:'時間が経てば整理できると信じつつ、まだあなたの場所は空けてあるよ', advice:'待つことが答えになる時もあるよ。ただ、あなたまで止まっていると流れる砂がもったいない。' },
+      zh: { name:'沙漏', answer:'相信時間久了會理出頭緒，卻還是一直把你的位置留著', advice:'有時候等待就是答案。但如果連你也停下來，就只有流逝的沙白白浪費了。' }
+    },
+    jar: {
+      en: { name:'The Glass Bottle', answer:'There’s plenty they want to say, bottled up with the lid shut tight', advice:'Inside, it’s still simmering. If you casually start the conversation first, the lid will loosen a little.' },
+      ja: { name:'ガラス瓶', answer:'言いたいことはたくさんあるのに、瓶に詰めてふたを閉めた状態', advice:'心の中はまだ煮えているよ。あなたが先に気軽に話しかければ、ふたもそっと開くよ。' },
+      zh: { name:'玻璃瓶', answer:'想說的話塞了滿滿一瓶，卻蓋緊蓋子收著', advice:'心裡其實還在翻騰。你先輕鬆地把話說開，蓋子就會悄悄鬆一點。' }
+    },
+    aurora: {
+      en: { name:'The Aurora', answer:'Whenever thoughts of you spread through their mind, an unexplained flutter rises up', advice:'This isn’t a passing feeling. Step one pace closer and it’ll become much clearer.' },
+      ja: { name:'オーロラ', answer:'あなたのことをふと思い浮かべるたび、説明できない高鳴りが一気に込み上げるよ', advice:'ただの気まぐれな気持ちじゃないよ。あなたが一歩近づけば、もっと鮮やかになる。' },
+      zh: { name:'極光', answer:'每次突然想起你，就會湧上一陣說不清的心動', advice:'不是一時的錯覺。你往前踏一步，這份感覺會更清晰。' }
+    },
+    galaxy: {
+      en: { name:'The Milky Way', answer:'With a wide heart that can’t be narrowed to just one person, they keep looking your way', advice:'They have a big heart. Don’t rush it — be someone who can stay by their side for a long time.' },
+      ja: { name:'天の川', answer:'ひとりに絞りきれない広い心で、ずっとあなたを見ているよ', advice:'心が広い人みたい。焦らず、長くそばにいられる人でいてあげて。' },
+      zh: { name:'銀河', answer:'用一顆寬廣、還沒只裝得下一個人的心，一直望著你', advice:'是個心胸很寬的人。別急，成為能長久陪在身邊的人吧。' }
+    },
+    paperboat: {
+      en: { name:'The Paper Boat', answer:'Folding a feeling they hope will reach you, setting it afloat very carefully', advice:'The waters are still choppy. Keep it afloat with light, pressure-free conversation.' },
+      ja: { name:'紙の舟', answer:'あなたに届くといいなと思う気持ちを折って、そっと浮かべているところ', advice:'まだ波が荒いみたい。負担のない軽い会話で、舟がひっくり返らないようにしてね。' },
+      zh: { name:'紙船', answer:'把想傳達給你的心意折成紙船，小心翼翼地放出去', advice:'水面還不太平靜。用沒有負擔的輕鬆對話，別讓小船翻掉。' }
+    },
+    diary: {
+      en: { name:'The Diary', answer:'In today’s events, there’s always at least one line about you', advice:'You’re someone who sticks in their memory. If you bring it up first, the conversation will flow much more naturally.' },
+      ja: { name:'日記帳', answer:'今日あったことの中に、あなたの話が必ず一行は入っているよ', advice:'記憶に残る人だよ。その話をあなたから切り出せば、ぐっとなめらかに続くよ。' },
+      zh: { name:'日記本', answer:'今天發生的事裡，一定有一行是關於你', advice:'你是會被記住的人。如果你先提起那件事，會進行得更自然。' }
+    },
+    padlock: {
+      en: { name:'The Padlock', answer:'Right now they’ve locked their heart and are sorting things out alone', advice:'Turning the key now will only lock it tighter. Give it time and just leave a distant hello.' },
+      ja: { name:'南京錠', answer:'今は心に鍵をかけて、ひとりで整理しているところ', advice:'今鍵を回すと、かえって固く閉まっちゃうよ。時間をあげて、遠くからあいさつだけ残してみて。' },
+      zh: { name:'鎖頭', answer:'現在把心鎖了起來，正在自己一個人整理', advice:'這時候去轉鑰匙反而會鎖得更緊。給點時間，遠遠留一句問候就好。' }
+    },
+    umbrella: {
+      en: { name:'The Umbrella', answer:'Whenever it rains, they wonder first whether you remembered your umbrella', advice:'They have a heart that wants to take care of you. If you ask first, that feeling will show.' },
+      ja: { name:'傘', answer:'雨の日になると、あなたが傘を持ったかなって先に思い浮かぶよ', advice:'気遣いたい気持ちがある人だよ。あなたから先に聞いてみれば、その気持ちが見えてくるよ。' },
+      zh: { name:'雨傘', answer:'一到下雨天，就會先想到你有沒有帶傘', advice:'是個很想照顧你的人。你先開口問問，那份心意就會露出來。' }
+    },
+    ring: {
+      en: { name:'The Ring', answer:'They already know this feeling is going to last a long time', advice:'The sincerity is deep. But rushing makes it heavy, so check you’re heading the same way, one step at a time.' },
+      ja: { name:'指輪', answer:'この気持ちが長く続くことを、本人ももう分かっているよ', advice:'本気の気持ちは深いよ。ただ急ぐと重くなるから、一歩ずつ同じ方向か確かめてね。' },
+      zh: { name:'戒指', answer:'這份心意會持續很久，連對方自己都已經知道了', advice:'真心很深。只是太急會變得沉重，一步一步確認彼此是不是同方向。' }
+    },
+    windchime: {
+      en: { name:'The Wind Chime', answer:'Whenever the wind blows, they finger the wind chime, wondering whether to send you a sign', advice:'A tiny signal may come soon. Don’t push — wait for that sound once.' },
+      ja: { name:'風鈴', answer:'風が吹くたび、あなたに連絡しようかと風鈴をいじっているところ', advice:'もうすぐ小さな合図が届くかも。急かさず、その音を一度待ってみて。' },
+      zh: { name:'風鈴', answer:'只要風一吹，就摸著風鈴想：要不要傳個消息給你呢', advice:'很快可能會有個小小的訊號。別催，等一次那陣鈴聲吧。' }
+    },
+    snowflake: {
+      en: { name:'The Snowflake', answer:'It was only a brief brush, yet somehow they keep thinking of you', advice:'Nothing has piled up yet. Make one light point of contact, and that becomes the first snow.' },
+      ja: { name:'雪の結晶', answer:'一度すれ違っただけなのに、なぜか何度も浮かんでくるよ', advice:'まだ何も積もっていないよ。負担のない接点をひとつ作れば、それが初雪になるよ。' },
+      zh: { name:'雪花', answer:'只是匆匆擦肩一次，卻莫名一直想起你', advice:'還沒有累積什麼。只要製造一個沒有負擔的交集，那就是第一場雪。' }
+    },
+    rainbow: {
+      en: { name:'The Rainbow', answer:'Where the rain has just cleared, they’re thinking of you again', advice:'There’s room for the sunlight to come back. Keep the past brief and today’s feelings long.' },
+      ja: { name:'虹', answer:'雨が上がったその場所で、またあなたを思い出しているよ', advice:'また日差しが差し込む余地はあるよ。過去のことは短く、今の気持ちは長く伝えてね。' },
+      zh: { name:'彩虹', answer:'雨停下來的地方，又想起了你', advice:'還有讓陽光重新照進來的空間。過去的事簡短說，現在的心意多說一點。' }
+    },
+    dawnmist: {
+      en: { name:'The Dawn Mist', answer:'Their heart is hazy like mist, and they still can’t quite read who you are', advice:'It’s just cloudy for now. Don’t rush; show a little more of yourself and it’ll clear soon.' },
+      ja: { name:'夜明けの霧', answer:'心が霧のようにかすんでいて、あなたがどんな人かまだうまく読めていないよ', advice:'今はかすんでいるだけ。焦らずもう少し見せてみれば、すぐ晴れるよ。' },
+      zh: { name:'晨霧', answer:'心像被霧罩住一樣模糊，還看不太清你是什麼樣的人', advice:'現在只是起霧而已。別急，再多展現一點自己，很快就會放晴。' }
+    }
+  };
+  CARDS.forEach(function(c){ if(CARD_I18N[c.id]) c.i18n = CARD_I18N[c.id]; });
+
+  var LANG_KEY = 'mindtarot.lang.v1';
+  var UI = {
+    ko: {
+      title: '속마음 타로',
+      h1Html: '그 사람은 지금<br><span class="hl">나를 생각</span>하고 있을까?',
+      subtitle: '말 못 한 그 마음, 카드 한 장에 살며시 물어볼게요.',
+      askLabel: '그 사람의 이니셜, 또는 마음에 걸리는 한 줄',
+      askOpt: '선택',
+      placeholder: '예) J, 또는 요즘 연락이 뜸해요',
+      cta: '타로 카드 펼치기',
+      ctaNote: '✦ 카드 5장 중 한 장을 골라요 ✦',
+      historyHead: '최근 뽑은 기록',
+      foot: '오늘의 마음은 재미로만 읽어 주세요 ✦',
+      back: '처음으로',
+      pickHint: '마음을 따라, 끌리는 카드 한 장을 골라줘',
+      spreadAria: '타로 카드 다섯 장',
+      idxLabel: '그 사람의 생각 지수',
+      idxAria: '생각 지수',
+      advLabel: '한 줄 조언',
+      copyBtn: '결과 문구 복사하기',
+      redrawBtn: '다시 뽑기',
+      copyTitle: '복사용 문구',
+      copyHow: '길게 눌러 전체 선택 · 복사',
+      copyAria: '복사용 결과 문구',
+      linksAria: '@ohoraaus 스레드 안내',
+      rlNote: '이 타로 만든 사람 구경하러 가기',
+      rlBtn: '@ohoraaus 스레드 구경하기',
+      adAria: '오늘의 추천 아이템',
+      adLabel: '오늘의 기분 전환',
+      adTitle: '오늘의 속마음에 어울리는 바디미스트 추천',
+      adBtn: '오늘 기분 전환용 향수, 바디템 보기',
+      adDisc: '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.',
+      toastCopied: '결과 문구를 복사했어요 ✦',
+      toastManual: '복사가 안 되면 아래 문구를 길게 눌러 주세요',
+      today: '오늘 ',
+      langAria: '언어 선택',
+      cardAria: function(name){ return name + ' 타로 카드'; },
+      flipAria: function(n){ return n + '번째 타로 카드 뒤집기'; },
+      drawnAria: function(name){ return '뽑았던 카드 — ' + name; },
+      copyHeadline: '🔮 그 사람은 지금 나를 생각하고 있을까?',
+      copyIndex: function(p){ return '생각 지수 ' + p + '%'; },
+      copyAdviceHead: '한 줄 조언',
+      copyCardLine: function(c){ return c.num + '. ' + cardField(c, 'name') + ' (' + c.en + ')'; }
+    },
+    en: {
+      title: 'Midnight Tarot — Are They Thinking of Me?',
+      h1Html: 'Are they thinking of<br><span class="hl">me</span> right now?',
+      subtitle: 'That unspoken feeling — let one card quietly ask for you.',
+      askLabel: 'Their initial, or the one thing on your mind',
+      askOpt: 'Optional',
+      placeholder: 'e.g. J, or we haven’t talked lately',
+      cta: 'Spread the Tarot Cards',
+      ctaNote: '✦ Pick one of the five cards ✦',
+      historyHead: 'Recent Readings',
+      foot: 'Read today’s heart for fun only ✦',
+      back: 'Home',
+      pickHint: 'Follow your heart and pick one card that calls to you',
+      spreadAria: 'Five tarot cards',
+      idxLabel: 'Thinking-of-you index',
+      idxAria: 'Thinking-of-you index',
+      advLabel: 'One-line advice',
+      copyBtn: 'Copy Result Text',
+      redrawBtn: 'Draw Again',
+      copyTitle: 'Text to copy',
+      copyHow: 'Long-press to select all · copy',
+      copyAria: 'Result text to copy',
+      linksAria: '@ohoraaus on Threads',
+      rlNote: 'Go see the person who made this tarot',
+      rlBtn: 'Visit @ohoraaus on Threads',
+      adAria: 'Today’s pick',
+      adLabel: 'Today’s mood lift',
+      adTitle: 'A body mist to match today’s secret feelings',
+      adBtn: 'See today’s pick: fragrance & body care',
+      adDisc: 'This page is part of the Coupang Partners program; we may earn a small commission from purchases.',
+      toastCopied: 'Result copied ✦',
+      toastManual: 'If copying doesn’t work, long-press the text below',
+      today: 'Today ',
+      langAria: 'Language',
+      cardAria: function(name){ return name + ' tarot card'; },
+      flipAria: function(n){ return 'Flip tarot card ' + n; },
+      drawnAria: function(name){ return 'Card you drew — ' + name; },
+      copyHeadline: '🔮 Are they thinking of me right now?',
+      copyIndex: function(p){ return 'Thinking-of-you index ' + p + '%'; },
+      copyAdviceHead: 'One-line advice',
+      copyCardLine: function(c){ return c.num + '. ' + cardField(c, 'name'); }
+    },
+    ja: {
+      title: '想いタロット — あの人は私を考えてる？',
+      h1Html: 'あの人は今、<br><span class="hl">私のこと</span>を考えてる？',
+      subtitle: '言えなかったその気持ちを、カード一枚にそっと聞いてみましょう。',
+      askLabel: 'あの人のイニシャル、または気になる一言',
+      askOpt: '任意',
+      placeholder: '例）J、または最近連絡が減った',
+      cta: 'タロットカードを広げる',
+      ctaNote: '✦ 5枚のカードから1枚選んでね ✦',
+      historyHead: '最近引いた記録',
+      foot: '今日の気持ちはお楽しみとして読んでね ✦',
+      back: '最初に戻る',
+      pickHint: '心のままに、惹かれるカードを1枚選んでね',
+      spreadAria: 'タロットカード5枚',
+      idxLabel: 'あの人の想い指数',
+      idxAria: '想い指数',
+      advLabel: 'ひとことアドバイス',
+      copyBtn: '結果の文章をコピー',
+      redrawBtn: 'もう一度引く',
+      copyTitle: 'コピー用テキスト',
+      copyHow: '長押しで全選択・コピー',
+      copyAria: 'コピー用の結果テキスト',
+      linksAria: '@ohoraausのThreads案内',
+      rlNote: 'このタロットを作った人を見に行く',
+      rlBtn: '@ohoraausのThreadsを見る',
+      adAria: '今日のおすすめアイテム',
+      adLabel: '今日の気分転換',
+      adTitle: '今日の本音に似合うボディミスト',
+      adBtn: '今日の気分転換アイテムを見る',
+      adDisc: 'この投稿はCoupang Partners活動の一環で、購入に応じて一定の手数料を受け取ります。',
+      toastCopied: '結果の文章をコピーしました ✦',
+      toastManual: 'コピーできない時は下の文章を長押ししてね',
+      today: '今日 ',
+      langAria: '言語を選択',
+      cardAria: function(name){ return name + 'のタロットカード'; },
+      flipAria: function(n){ return n + '枚目のタロットカードをめくる'; },
+      drawnAria: function(name){ return '引いたカード — ' + name; },
+      copyHeadline: '🔮 あの人は今、私のことを考えてる？',
+      copyIndex: function(p){ return '想い指数 ' + p + '%'; },
+      copyAdviceHead: 'ひとことアドバイス',
+      copyCardLine: function(c){ return c.num + '. ' + cardField(c, 'name') + '（' + c.en + '）'; }
+    },
+    zh: {
+      title: '心聲塔羅 — 他現在在想我嗎？',
+      h1Html: '那個人現在<br><span class="hl">在想我</span>嗎？',
+      subtitle: '那些說不出口的心意，讓一張牌輕輕替你問問看。',
+      askLabel: '他的姓名縮寫，或讓你掛心的那句話',
+      askOpt: '選填',
+      placeholder: '例）J，或最近聯絡變少了',
+      cta: '展開塔羅牌',
+      ctaNote: '✦ 從五張牌中選一張 ✦',
+      historyHead: '最近的抽牌紀錄',
+      foot: '今天的思緒就當作娛樂來讀吧 ✦',
+      back: '回到首頁',
+      pickHint: '跟著感覺，選一張吸引你的牌',
+      spreadAria: '五張塔羅牌',
+      idxLabel: '他的想念指數',
+      idxAria: '想念指數',
+      advLabel: '一句建議',
+      copyBtn: '複製結果文字',
+      redrawBtn: '再抽一次',
+      copyTitle: '複製用文字',
+      copyHow: '長按全選・複製',
+      copyAria: '複製用的結果文字',
+      linksAria: '@ohoraaus Threads 連結',
+      rlNote: '去看看做這個塔羅的人',
+      rlBtn: '逛逛 @ohoraaus 的 Threads',
+      adAria: '今日推薦好物',
+      adLabel: '今天的心情轉換',
+      adTitle: '適合今天心聲的香氛噴霧推薦',
+      adBtn: '看看今天的香氛身體好物',
+      adDisc: '本頁面為 Coupang Partners 推廣活動的一部分，將依購買獲得一定比例的佣金。',
+      toastCopied: '已複製結果文字 ✦',
+      toastManual: '若無法複製，請長按下方文字',
+      today: '今天 ',
+      langAria: '選擇語言',
+      cardAria: function(name){ return name + '塔羅牌'; },
+      flipAria: function(n){ return '翻開第 ' + n + ' 張塔羅牌'; },
+      drawnAria: function(name){ return '抽過的牌 — ' + name; },
+      copyHeadline: '🔮 那個人現在在想我嗎？',
+      copyIndex: function(p){ return '想念指數 ' + p + '%'; },
+      copyAdviceHead: '一句建議',
+      copyCardLine: function(c){ return c.num + '. ' + cardField(c, 'name') + '（' + c.en + '）'; }
+    }
+  };
+
+  function detectLang(){
+    try{
+      var saved = localStorage.getItem(LANG_KEY);
+      if(saved && UI[saved]) return saved;
+    }catch(_){}
+    var navs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
+    for(var i = 0; i < navs.length; i++){
+      var n = String(navs[i] || '').toLowerCase();
+      if(n.indexOf('ko') === 0) return 'ko';
+      if(n.indexOf('ja') === 0) return 'ja';
+      if(n.indexOf('zh') === 0) return 'zh';
+      if(n.indexOf('en') === 0) return 'en';
+    }
+    return 'ko';
+  }
+
+  var lang = detectLang();
+
+  function T(k){ return UI[lang][k]; }
+
+  function cardField(c, field){
+    var t = c && c.i18n && c.i18n[lang];
+    return (t && t[field]) || (c ? c[field] : '');
+  }
+
+  function applyStaticTexts(){
+    var t = UI[lang];
+    document.title = t.title;
+    document.documentElement.lang = (lang === 'zh') ? 'zh-Hant' : lang;
+    var set = function(id, val){ var el = document.getElementById(id); if(el) el.textContent = val; };
+    var titleEl = document.getElementById('home-title');
+    if(titleEl) titleEl.innerHTML = t.h1Html;
+    set('home-subtitle', t.subtitle);
+    set('ask-label-text', t.askLabel);
+    set('ask-opt', t.askOpt);
+    if(qInput) qInput.placeholder = t.placeholder;
+    set('cta-text', t.cta);
+    set('cta-note', t.ctaNote);
+    set('history-head', t.historyHead);
+    if(historySec) historySec.setAttribute('aria-label', t.historyHead);
+    set('foot-note', t.foot);
+    set('back-text', t.back);
+    set('pick-hint', t.pickHint);
+    if(spreadEl) spreadEl.setAttribute('aria-label', t.spreadAria);
+    set('idx-label', t.idxLabel);
+    if(idxBar) idxBar.setAttribute('aria-label', t.idxAria);
+    set('adv-label', t.advLabel);
+    set('copy-btn-text', t.copyBtn);
+    set('redraw-btn-text', t.redrawBtn);
+    set('copy-title', t.copyTitle);
+    set('copy-how', t.copyHow);
+    if(copyText) copyText.setAttribute('aria-label', t.copyAria);
+    var resLinks = document.getElementById('res-links');
+    if(resLinks) resLinks.setAttribute('aria-label', t.linksAria);
+    set('rl-note', t.rlNote);
+    set('rl-btn-text', t.rlBtn);
+    var resAd = document.getElementById('res-ad');
+    if(resAd) resAd.setAttribute('aria-label', t.adAria);
+    set('ad-label', t.adLabel);
+    set('ad-title', t.adTitle);
+    set('ad-btn-text', t.adBtn);
+    set('ad-disclosure', t.adDisc);
+    var bar = document.getElementById('lang-bar');
+    if(bar){
+      bar.setAttribute('aria-label', t.langAria);
+      var btns = bar.querySelectorAll('.lang-btn');
+      for(var i = 0; i < btns.length; i++){
+        btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-lang') === lang ? 'true' : 'false');
+      }
+    }
+  }
+
+  function refreshCards(){
+    if(!spreadEl) return;
+    var els = spreadEl.querySelectorAll('.card');
+    var single = state.picked && state.cards.length === 1;
+    for(var i = 0; i < els.length; i++){
+      var c = BY_ID[els[i].dataset.card];
+      if(!c) continue;
+      var nm = cardField(c, 'name');
+      var fn = els[i].querySelector('.front-name');
+      if(fn) fn.textContent = nm;
+      var idx = Number(els[i].dataset.i);
+      els[i].setAttribute('aria-label', single ? T('drawnAria')(nm) : T('flipAria')(idx + 1));
+    }
+  }
+
+  function applyLang(next){
+    if(!UI[next]) next = 'ko';
+    lang = next;
+    applyStaticTexts();
+    refreshCards();
+    renderHistory();
+    if(state.current && !resultEl.hidden){
+      var hadCopy = !copyBox.hidden;
+      showResult(state.current.card, state.current.q, false);
+      if(hadCopy){
+        copyText.value = buildCopyText();
+        copyBox.hidden = false;
+        copyText.style.height = 'auto';
+        copyText.style.height = Math.max(150, copyText.scrollHeight + 4) + 'px';
+      }
+    }
+  }
+
   var PREFIX = 'mindtarot.v1.rec.';
   var MAX_KEEP = 12;
   var SHOW_RECENT = 3;
@@ -1465,17 +1961,18 @@
   /* ================= 카드 만들기 ================= */
   function cardEl(card, pos, extra, label){
     var btn = document.createElement('button');
+    var nm = cardField(card, 'name');
     btn.type = 'button';
     btn.className = ('card ' + pos + ' ' + (extra || '')).trim();
     btn.dataset.card = card.id;
-    btn.setAttribute('aria-label', label || (card.name + ' 타로 카드'));
+    btn.setAttribute('aria-label', label || T('cardAria')(nm));
     btn.innerHTML =
       '<span class="inner">' +
         '<span class="face back"><svg viewBox="0 0 200 320" aria-hidden="true" focusable="false"><use href="#cardBack"></use></svg></span>' +
         '<span class="face front">' +
           '<span class="front-num">' + card.num + '</span>' +
           '<span class="front-art"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#' + card.art + '"></use></svg></span>' +
-          '<span class="front-name">' + card.name + '</span>' +
+          '<span class="front-name">' + nm + '</span>' +
         '</span>' +
       '</span>';
     return btn;
@@ -1485,7 +1982,7 @@
     spreadEl.className = 'spread';
     spreadEl.textContent = '';
     state.cards.forEach(function(c, i){
-      var btn = cardEl(c, 'p' + i, '', (i + 1) + '번째 타로 카드 뒤집기');
+      var btn = cardEl(c, 'p' + i, '', T('flipAria')(i + 1));
       btn.dataset.i = String(i);
       btn.style.animationDelay = (i * 70) + 'ms';
       spreadEl.appendChild(btn);
@@ -1544,10 +2041,10 @@
   function showResult(card, q, animate){
     state.current = { card: card, q: q };
     resNum.textContent = 'CARD ' + card.num;
-    resName.textContent = card.name;
-    resEn.textContent = card.en;
-    resAnswer.textContent = card.answer;
-    resAdvice.textContent = card.advice;
+    resName.textContent = cardField(card, 'name');
+    resEn.textContent = (lang === 'en') ? '' : card.en;
+    resAnswer.textContent = cardField(card, 'answer');
+    resAdvice.textContent = cardField(card, 'advice');
     setQuestion(q);
     copyBox.hidden = true;
     copyText.value = '';
@@ -1649,7 +2146,7 @@
     var d = new Date(at), now = new Date();
     var pad = function(n){ return (n < 10 ? '0' : '') + n; };
     var sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
-    if(sameDay) return '오늘 ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    if(sameDay) return T('today') + pad(d.getHours()) + ':' + pad(d.getMinutes());
     return (d.getMonth() + 1) + '.' + d.getDate();
   }
 
@@ -1674,12 +2171,12 @@
       main.className = 'h-main';
       var nameRow = document.createElement('span');
       nameRow.className = 'h-name';
-      var nm = document.createElement('span'); nm.textContent = c.name;
-      var en = document.createElement('span'); en.className = 'en'; en.textContent = c.en;
+      var nm = document.createElement('span'); nm.textContent = cardField(c, 'name');
+      var en = document.createElement('span'); en.className = 'en'; en.textContent = (lang === 'en') ? '' : c.en;
       nameRow.appendChild(nm); nameRow.appendChild(en);
       var ans = document.createElement('span');
       ans.className = 'h-ans';
-      ans.textContent = c.answer;
+      ans.textContent = cardField(c, 'answer');
       main.appendChild(nameRow); main.appendChild(ans);
 
       var time = document.createElement('span');
@@ -1706,7 +2203,7 @@
     readingEl.classList.add('has-result');
     spreadEl.className = 'spread single instant picked';
     spreadEl.textContent = '';
-    var btn = cardEl(c, 'p2', 'chosen', '뽑았던 카드 — ' + c.name);
+    var btn = cardEl(c, 'p2', 'chosen', T('drawnAria')(cardField(c, 'name')));
     btn.dataset.i = '0';
     spreadEl.appendChild(btn);
 
@@ -1720,14 +2217,15 @@
     var cur = state.current;
     if(!cur) return '';
     var c = cur.card;
-    var lines = ['🔮 그 사람은 지금 나를 생각하고 있을까?', ''];
+    var t = UI[lang];
+    var lines = [t.copyHeadline, ''];
     if(cur.q) lines.push('Q. ' + cur.q, '');
-    lines.push(c.num + '. ' + c.name + ' (' + c.en + ')');
-    lines.push('“' + c.answer + '”');
-    lines.push('생각 지수 ' + c.pct + '%');
+    lines.push(t.copyCardLine(c));
+    lines.push('“' + cardField(c, 'answer') + '”');
+    lines.push(t.copyIndex(c.pct));
     lines.push('');
-    lines.push('한 줄 조언');
-    lines.push(c.advice);
+    lines.push(t.copyAdviceHead);
+    lines.push(cardField(c, 'advice'));
     return lines.join('\n');
   }
 
@@ -1765,8 +2263,8 @@
       try{ copyBox.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' }); }catch(_){}
     }
     var ok = legacyCopy(text);
-    if(ok) showToast('결과 문구를 복사했어요 ✦');
-    else showToast('복사가 안 되면 아래 문구를 길게 눌러 주세요');
+    if(ok) showToast(T('toastCopied'));
+    else showToast(T('toastManual'));
   }
 
   /* ================= 이벤트 연결 ================= */
@@ -1790,6 +2288,18 @@
 
   btnCopy.addEventListener('click', copyResult);
 
+  var langBar = $('lang-bar');
+  if(langBar){
+    langBar.addEventListener('click', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('.lang-btn') : null;
+      if(!b) return;
+      var next = b.getAttribute('data-lang');
+      if(!next || next === lang || !UI[next]) return;
+      try{ localStorage.setItem(LANG_KEY, next); }catch(_){}
+      applyLang(next);
+    });
+  }
+
   var coupangLink = $('coupang-link');
   if(coupangLink){
     coupangLink.addEventListener('click', function(){
@@ -1800,6 +2310,7 @@
   }
 
   /* ================= 시작 ================= */
+  applyLang(lang);
   showScreen('home');
 })();
 </script>
